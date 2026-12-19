@@ -1,12 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="p-paper" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CV · Jinesh Nanal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@300..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=DM+Mono:wght@400;500&family=Caveat:wght@500&display=swap" rel="stylesheet">
+<script>(function(){var t=localStorage.getItem('theme');if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
 <style>
   :root {
     --parchment: #F5F0E8;
@@ -24,7 +26,7 @@
   body {
     background: var(--parchment);
     color: var(--ink);
-    font-family: 'Inter', sans-serif;
+    font-family: var(--sans);
     font-size: 1rem;
     line-height: 1.65;
   }
@@ -35,7 +37,7 @@
     padding: 0 2.5rem; display: flex; align-items: center; justify-content: space-between; height: 56px;
   }
   .nav-brand {
-    font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;
+    font-family: var(--mono); font-size: 0.8rem;
     color: var(--green); font-weight: 500; text-decoration: none; letter-spacing: 0.08em;
   }
   .nav-links { display: flex; gap: 2rem; list-style: none; }
@@ -50,7 +52,7 @@
 
   .head { padding: 2.5rem 0 1.25rem; }
   h1 {
-    font-family: 'Playfair Display', serif;
+    font-family: var(--sans);
     font-size: clamp(2.2rem, 5vw, 3.2rem);
     font-weight: 700; color: var(--ink); line-height: 1.1; margin-bottom: 0.75rem;
   }
@@ -79,7 +81,7 @@
     max-width: 1100px; margin: 0 auto;
   }
   .footer-note {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--mono);
     font-size: 0.65rem; color: #7A6E62; letter-spacing: 0.08em;
   }
 
@@ -91,11 +93,12 @@
     .pdf-frame embed, .pdf-frame iframe { height: 640px; }
   }
 </style>
+<link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
 
 <nav>
-  <a class="nav-brand" href="index.html">JINESH NANAL</a>
+  <a class="nav-brand" href="index.html">jinesh.nanal</a>
   <ul class="nav-links">
     <li><a href="index.html#news">News</a></li>
     <li><a href="index.html#experience">Experience</a></li>
@@ -128,5 +131,6 @@
   <p class="footer-note">Jinesh Nanal &nbsp;&middot;&nbsp; Pune, India &nbsp;&middot;&nbsp; 2026</p>
 </footer>
 
+<script src="assets/site.js"></script>
 </body>
 </html>

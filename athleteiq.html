@@ -1,12 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="p-aiq" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AthleteIQ: AI Injury Risk Platform</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@300..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=DM+Mono:wght@400;500&family=Caveat:wght@500&display=swap" rel="stylesheet">
+<script>(function(){var t=localStorage.getItem('theme');if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
 <style>
   :root {
     --bg: #111827;
@@ -30,7 +32,7 @@
   body {
     background: var(--bg);
     color: var(--text);
-    font-family: 'Inter', sans-serif;
+    font-family: var(--sans);
     font-weight: 400;
     line-height: 1.6;
   }
@@ -46,7 +48,7 @@
   }
   .nav-left { display: flex; align-items: center; gap: 1.5rem; }
   .nav-back {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--mono);
     font-size: 0.72rem; color: var(--text-dim);
     text-decoration: none; letter-spacing: 0.06em;
     transition: color 0.2s;
@@ -62,7 +64,7 @@
   .nav-right { display: flex; align-items: center; gap: 0.75rem; }
   .live-badge {
     display: flex; align-items: center; gap: 0.4rem;
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--mono);
     font-size: 0.65rem; letter-spacing: 0.1em;
     color: var(--green); padding: 0.3rem 0.6rem;
     border: 1px solid rgba(34,197,94,0.3);
@@ -101,7 +103,7 @@
   .hero-inner { max-width: 1200px; margin: 0 auto; position: relative; }
   .hero-tag {
     display: inline-flex; align-items: center; gap: 0.5rem;
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--mono);
     font-size: 0.7rem; letter-spacing: 0.12em;
     color: var(--indigo); margin-bottom: 1.5rem;
     text-transform: uppercase;
@@ -155,7 +157,7 @@
   .proof-num.loading { color: var(--border-light); }
   .proof-num.indigo { color: var(--indigo); }
   .proof-label {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--mono);
     font-size: 0.62rem; letter-spacing: 0.1em;
     color: var(--text-dim); text-transform: uppercase;
   }
@@ -167,7 +169,7 @@
   }
   .supabase-badge {
     display: inline-flex; align-items: center; gap: 0.4rem;
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--mono);
     font-size: 0.65rem; letter-spacing: 0.08em;
     color: var(--supabase);
   }
@@ -181,7 +183,7 @@
   }
   .section-divider { border-top: 1px solid var(--border); }
   .section-label {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--mono);
     font-size: 0.68rem; letter-spacing: 0.15em;
     color: var(--indigo); text-transform: uppercase;
     margin-bottom: 0.6rem;
@@ -222,7 +224,7 @@
   .dot-r { background: #FF5F56; } .dot-y { background: #FFBD2E; } .dot-g { background: #27C93F; }
   .screen-frame img { width: 100%; display: block; }
   .screen-label {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--mono);
     font-size: 0.65rem; color: var(--text-dim);
     padding: 0.6rem 0.75rem; letter-spacing: 0.05em;
   }
@@ -241,7 +243,7 @@
     background: var(--indigo);
   }
   .how-num {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--mono);
     font-size: 0.65rem; color: var(--indigo);
     letter-spacing: 0.12em; margin-bottom: 0.75rem;
     text-transform: uppercase;
@@ -256,7 +258,7 @@
     line-height: 1.6; margin-bottom: 1rem;
   }
   .formula {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--mono);
     font-size: 0.72rem;
     background: rgba(99,102,241,0.1);
     border: 1px solid rgba(99,102,241,0.25);
@@ -279,7 +281,7 @@
   .case-score-red { color: var(--red); }
   .case-score-green { color: var(--green); }
   .case-zone {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--mono);
     font-size: 0.65rem; letter-spacing: 0.12em;
     text-transform: uppercase; margin-bottom: 1rem;
   }
@@ -293,7 +295,7 @@
   .stack-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
   .stack-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
   .stack-table th {
-    text-align: left; font-family: 'JetBrains Mono', monospace;
+    text-align: left; font-family: var(--mono);
     font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase;
     color: var(--text-dim); padding: 1rem 1.25rem 0.75rem;
     border-bottom: 1px solid var(--border);
@@ -306,12 +308,12 @@
   }
   .stack-table tr:last-child td { border-bottom: none; }
   .stack-table td:first-child {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--mono);
     font-size: 0.75rem; color: var(--indigo); white-space: nowrap;
     width: 140px;
   }
   .stack-tag {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--mono);
     font-size: 0.66rem; padding: 0.2rem 0.5rem;
     background: var(--indigo-glow); border: 1px solid rgba(99,102,241,0.25);
     color: #A5B4FC; border-radius: 4px;
@@ -326,7 +328,7 @@
     border-radius: 8px; padding: 1.75rem;
   }
   .citation-badge {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--mono);
     font-size: 0.62rem; letter-spacing: 0.1em;
     background: var(--indigo-glow); border: 1px solid rgba(99,102,241,0.3);
     color: #A5B4FC; padding: 0.25rem 0.6rem;
@@ -337,7 +339,7 @@
     color: var(--text); margin-bottom: 0.4rem; line-height: 1.4;
   }
   .citation-meta {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--mono);
     font-size: 0.7rem; color: var(--text-dim);
   }
 
@@ -346,7 +348,7 @@
     background: var(--bg-deep);
     border-top: 1px solid var(--border);
     text-align: center; padding: 2rem;
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--mono);
     font-size: 0.65rem; color: var(--text-dim); letter-spacing: 0.08em;
   }
   .page-footer a { color: var(--text-dim); text-decoration: none; transition: color 0.2s; }
@@ -365,6 +367,7 @@
     .case-grid { grid-template-columns: 1fr; }
   }
 </style>
+<link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
 
@@ -629,5 +632,6 @@
     statusEl.textContent = 'Unable to reach Supabase; check browser console';
   });
 </script>
+<script src="assets/site.js"></script>
 </body>
 </html>

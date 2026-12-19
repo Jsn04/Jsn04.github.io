@@ -1,12 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="p-paper" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LinguaNova</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@300..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=DM+Mono:wght@400;500&family=Caveat:wght@500&display=swap" rel="stylesheet">
+<script>(function(){var t=localStorage.getItem('theme');if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
 <style>
   :root {
     --parchment: #F5F0E8;
@@ -24,27 +26,27 @@
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html { font-size: 18px; }
-  body { background: var(--parchment); color: var(--ink); font-family: 'Inter', sans-serif; font-size: 1rem; line-height: 1.65; }
+  body { background: var(--parchment); color: var(--ink); font-family: var(--sans); font-size: 1rem; line-height: 1.65; }
 
   nav {
     position: sticky; top: 0; z-index: 100;
     background: var(--parchment); border-bottom: 1px solid var(--rule);
     padding: 0 2.5rem; display: flex; align-items: center; justify-content: space-between; height: 56px;
   }
-  .nav-brand { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--green); font-weight: 500; text-decoration: none; letter-spacing: 0.08em; }
+  .nav-brand { font-family: var(--mono); font-size: 0.78rem; color: var(--green); font-weight: 500; text-decoration: none; letter-spacing: 0.08em; }
   .nav-back { font-size: 0.82rem; color: var(--ink-light); text-decoration: none; letter-spacing: 0.03em; display: flex; align-items: center; gap: 0.4rem; }
   .nav-back:hover { color: var(--green); }
 
   .container { max-width: 1100px; margin: 0 auto; padding: 0 2.5rem; }
 
   .hero { padding: 4rem 0 3rem; border-bottom: 1px solid var(--rule); }
-  .hero-eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; letter-spacing: 0.18em; color: var(--terracotta); text-transform: uppercase; margin-bottom: 0.9rem; }
-  .hero-title { font-family: 'Playfair Display', serif; font-size: clamp(2.4rem, 5vw, 3.8rem); font-weight: 700; color: var(--ink); line-height: 1.1; margin-bottom: 0.5rem; }
-  .hero-sub { font-family: 'Playfair Display', serif; font-size: 1.15rem; color: var(--ink-light); font-style: italic; margin-bottom: 1.5rem; }
+  .hero-eyebrow { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.18em; color: var(--terracotta); text-transform: uppercase; margin-bottom: 0.9rem; }
+  .hero-title { font-family: var(--sans); font-size: clamp(2.4rem, 5vw, 3.8rem); font-weight: 700; color: var(--ink); line-height: 1.1; margin-bottom: 0.5rem; }
+  .hero-sub { font-family: var(--sans); font-size: 1.15rem; color: var(--ink-light); font-style: italic; margin-bottom: 1.5rem; }
   .hero-desc { font-size: 1rem; color: var(--ink-light); max-width: 740px; line-height: 1.7; margin-bottom: 2rem; }
   .hero-rule { width: 60px; height: 3px; background: var(--green); margin-bottom: 2rem; }
   .chip-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2rem; }
-  .chip { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; padding: 0.3rem 0.7rem; border-radius: 2px; letter-spacing: 0.04em; font-weight: 500; }
+  .chip { font-family: var(--mono); font-size: 0.68rem; padding: 0.3rem 0.7rem; border-radius: 2px; letter-spacing: 0.04em; font-weight: 500; }
   .chip-green { background: var(--green-dark); color: #C8D8B8; }
   .chip-outline { border: 1px solid var(--rule); color: var(--ink-light); }
   .chip-award { background: #3A2A0A; color: #F0C060; }
@@ -57,8 +59,8 @@
 
   .section { padding: 3rem 0; border-bottom: 1px solid var(--rule); }
   .section:last-child { border-bottom: none; }
-  .section-label { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; letter-spacing: 0.15em; color: var(--terracotta); text-transform: uppercase; margin-bottom: 0.6rem; }
-  .section-title { font-family: 'Playfair Display', serif; font-size: 1.7rem; font-weight: 600; color: var(--green); margin-bottom: 1.25rem; }
+  .section-label { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.15em; color: var(--terracotta); text-transform: uppercase; margin-bottom: 0.6rem; }
+  .section-title { font-family: var(--sans); font-size: 1.7rem; font-weight: 600; color: var(--green); margin-bottom: 1.25rem; }
   .body-text { font-size: 0.95rem; color: var(--ink-light); line-height: 1.7; margin-bottom: 1rem; }
 
   /* FEATURE GRID */
@@ -69,14 +71,14 @@
   .feature-card.story    { border-color: var(--blue); }
   .feature-card.translate{ border-color: #7A8C6E; }
   .feature-icon { font-size: 1.6rem; margin-bottom: 0.75rem; }
-  .feature-name { font-family: 'Playfair Display', serif; font-size: 1.05rem; font-weight: 600; color: var(--ink); margin-bottom: 0.5rem; }
+  .feature-name { font-family: var(--sans); font-size: 1.05rem; font-weight: 600; color: var(--ink); margin-bottom: 0.5rem; }
   .feature-desc { font-size: 0.85rem; color: var(--ink-light); line-height: 1.6; }
 
   /* ROLEPLAY SCENARIOS */
   .scenario-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 1.5rem; }
   .scenario-card { background: var(--card-bg); padding: 1.2rem 1.4rem; border-left: 3px solid var(--rule); }
   .scenario-card:hover { border-color: var(--green); }
-  .scenario-name { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 500; color: var(--ink); margin-bottom: 0.3rem; letter-spacing: 0.03em; }
+  .scenario-name { font-family: var(--mono); font-size: 0.78rem; font-weight: 500; color: var(--ink); margin-bottom: 0.3rem; letter-spacing: 0.03em; }
   .scenario-desc { font-size: 0.8rem; color: var(--ink-light); line-height: 1.5; }
 
   /* ARCHITECTURE SVG */
@@ -85,13 +87,13 @@
 
   /* TECH TABLE */
   .tech-table { width: 100%; border-collapse: collapse; margin-top: 1.5rem; font-size: 0.88rem; }
-  .tech-table th { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--terracotta); text-align: left; padding: 0.6rem 1rem; border-bottom: 2px solid var(--rule); }
+  .tech-table th { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--terracotta); text-align: left; padding: 0.6rem 1rem; border-bottom: 2px solid var(--rule); }
   .tech-table td { padding: 0.7rem 1rem; border-bottom: 1px solid var(--rule); color: var(--ink-light); vertical-align: top; }
   .tech-table tr:last-child td { border-bottom: none; }
-  .tech-table td:first-child { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--ink); font-weight: 500; white-space: nowrap; }
+  .tech-table td:first-child { font-family: var(--mono); font-size: 0.78rem; color: var(--ink); font-weight: 500; white-space: nowrap; }
 
   /* CODE SNIPPET */
-  .code-block { background: #1A1612; color: #C8D8B8; font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; padding: 1.25rem 1.5rem; border-radius: 4px; margin-top: 1rem; overflow-x: auto; line-height: 1.65; }
+  .code-block { background: #1A1612; color: #C8D8B8; font-family: var(--mono); font-size: 0.78rem; padding: 1.25rem 1.5rem; border-radius: 4px; margin-top: 1rem; overflow-x: auto; line-height: 1.65; }
   .code-comment { color: #5A7A4A; }
   .code-keyword { color: #C4622D; }
   .code-string  { color: #A8C888; }
@@ -99,17 +101,18 @@
   /* HACKATHON BANNER */
   .award-banner { background: linear-gradient(135deg, #2A1A06 0%, #3A2A0A 100%); color: #F0C060; padding: 1.75rem 2rem; display: flex; align-items: center; gap: 1.5rem; margin-top: 1.5rem; }
   .award-trophy { font-size: 2.4rem; flex-shrink: 0; }
-  .award-title  { font-family: 'Playfair Display', serif; font-size: 1.25rem; font-weight: 700; margin-bottom: 0.25rem; }
+  .award-title  { font-family: var(--sans); font-size: 1.25rem; font-weight: 700; margin-bottom: 0.25rem; }
   .award-sub    { font-size: 0.85rem; color: #C8A040; line-height: 1.5; }
 
   footer { padding: 2.5rem; text-align: center; border-top: 1px solid var(--rule); }
-  .footer-note { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: #7A6E62; letter-spacing: 0.06em; }
+  .footer-note { font-family: var(--mono); font-size: 0.72rem; color: #7A6E62; letter-spacing: 0.06em; }
 </style>
+<link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
 
 <nav>
-  <a href="index.html" class="nav-brand">jsn04</a>
+  <a href="index.html" class="nav-brand">jinesh.nanal</a>
   <a href="index.html#projects" class="nav-back">
     <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
     Back to Projects
@@ -403,5 +406,6 @@ chat.send_message(domain_context)  <span class="code-comment"># inject persona +
   <p class="footer-note">Jinesh Nanal &middot; jsn04.github.io &middot; Built in 48 hrs at RenAIssance Hackathon</p>
 </footer>
 
+<script src="assets/site.js"></script>
 </body>
 </html>

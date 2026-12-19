@@ -1,12 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="p-paper" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Driver Drowsiness Detection</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@300..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=DM+Mono:wght@400;500&family=Caveat:wght@500&display=swap" rel="stylesheet">
+<script>(function(){var t=localStorage.getItem('theme');if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
 <style>
   :root {
     --parchment: #F5F0E8;
@@ -22,14 +24,14 @@
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html { font-size: 18px; }
-  body { background: var(--parchment); color: var(--ink); font-family: 'Inter', sans-serif; font-size: 1rem; line-height: 1.65; }
+  body { background: var(--parchment); color: var(--ink); font-family: var(--sans); font-size: 1rem; line-height: 1.65; }
 
   nav {
     position: sticky; top: 0; z-index: 100;
     background: var(--parchment); border-bottom: 1px solid var(--rule);
     padding: 0 2.5rem; display: flex; align-items: center; justify-content: space-between; height: 56px;
   }
-  .nav-brand { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--green); font-weight: 500; text-decoration: none; letter-spacing: 0.08em; }
+  .nav-brand { font-family: var(--mono); font-size: 0.78rem; color: var(--green); font-weight: 500; text-decoration: none; letter-spacing: 0.08em; }
   .nav-back { font-size: 0.82rem; color: var(--ink-light); text-decoration: none; letter-spacing: 0.03em; }
   .nav-back:hover { color: var(--green); }
 
@@ -37,12 +39,12 @@
 
   /* HERO */
   .hero { padding: 4rem 0 3rem; border-bottom: 1px solid var(--rule); }
-  .hero-eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; letter-spacing: 0.18em; color: var(--terracotta); text-transform: uppercase; margin-bottom: 0.9rem; }
-  .hero-title { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 700; color: var(--ink); line-height: 1.15; margin-bottom: 0.5rem; }
+  .hero-eyebrow { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.18em; color: var(--terracotta); text-transform: uppercase; margin-bottom: 0.9rem; }
+  .hero-title { font-family: var(--sans); font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 700; color: var(--ink); line-height: 1.15; margin-bottom: 0.5rem; }
   .hero-rule { width: 60px; height: 3px; background: var(--green); margin: 1.25rem 0; }
   .hero-desc { font-size: 1rem; color: var(--ink-light); max-width: 760px; line-height: 1.7; margin-bottom: 2rem; }
   .chip-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2rem; }
-  .chip { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; padding: 0.3rem 0.7rem; border-radius: 2px; letter-spacing: 0.04em; font-weight: 500; }
+  .chip { font-family: var(--mono); font-size: 0.68rem; padding: 0.3rem 0.7rem; border-radius: 2px; letter-spacing: 0.04em; font-weight: 500; }
   .chip-green { background: var(--green-dark); color: #C8D8B8; }
   .chip-outline { border: 1px solid var(--rule); color: var(--ink-light); }
   .btn-row { display: flex; gap: 1rem; flex-wrap: wrap; }
@@ -55,14 +57,14 @@
   /* SECTIONS */
   .section { padding: 3rem 0; border-bottom: 1px solid var(--rule); }
   .section:last-of-type { border-bottom: none; }
-  .section-label { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; letter-spacing: 0.15em; color: var(--terracotta); text-transform: uppercase; margin-bottom: 0.6rem; }
-  .section-title { font-family: 'Playfair Display', serif; font-size: 1.7rem; font-weight: 600; color: var(--green); margin-bottom: 1.25rem; }
+  .section-label { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.15em; color: var(--terracotta); text-transform: uppercase; margin-bottom: 0.6rem; }
+  .section-title { font-family: var(--sans); font-size: 1.7rem; font-weight: 600; color: var(--green); margin-bottom: 1.25rem; }
   .body-text { font-size: 0.95rem; color: var(--ink-light); line-height: 1.72; margin-bottom: 1rem; }
   .body-text:last-child { margin-bottom: 0; }
 
   /* DATASET IMAGE */
   .dataset-img { width: 100%; border-radius: 4px; margin-top: 1.5rem; display: block; border: 1px solid var(--rule); }
-  .fig-caption { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--ink-light); margin-top: 0.6rem; text-align: center; letter-spacing: 0.04em; }
+  .fig-caption { font-family: var(--mono); font-size: 0.68rem; color: var(--ink-light); margin-top: 0.6rem; text-align: center; letter-spacing: 0.04em; }
   .cert-line { display: flex; align-items: center; gap: 1rem; margin-top: 1.25rem; flex-wrap: wrap; }
   .cert-thumb { display: block; width: 116px; border: 1px solid var(--rule); border-radius: 2px; flex-shrink: 0; transition: border-color 0.2s ease; }
   .cert-thumb:hover { border-color: var(--green-mid); }
@@ -70,20 +72,20 @@
 
   /* TABLES */
   .table-wrap { overflow-x: auto; margin-top: 1.5rem; }
-  .table-caption { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--ink-light); margin-bottom: 0.6rem; letter-spacing: 0.05em; }
+  .table-caption { font-family: var(--mono); font-size: 0.68rem; color: var(--ink-light); margin-bottom: 0.6rem; letter-spacing: 0.05em; }
   table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-  th { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--terracotta); text-align: left; padding: 0.6rem 1rem; border-bottom: 2px solid var(--ink); background: var(--card-bg); }
+  th { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--terracotta); text-align: left; padding: 0.6rem 1rem; border-bottom: 2px solid var(--ink); background: var(--card-bg); }
   td { padding: 0.65rem 1rem; border-bottom: 1px solid rgba(200,184,154,0.5); color: var(--ink-light); vertical-align: top; }
   tr:last-child td { border-bottom: none; }
   tr.highlight td { font-weight: 600; color: var(--ink); background: rgba(42,74,30,0.06); }
-  td.num { font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; }
-  td.good { color: var(--green); font-weight: 600; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; }
-  td.warn { color: var(--terracotta); font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; }
+  td.num { font-family: var(--mono); font-size: 0.85rem; }
+  td.good { color: var(--green); font-weight: 600; font-family: var(--mono); font-size: 0.85rem; }
+  td.warn { color: var(--terracotta); font-family: var(--mono); font-size: 0.85rem; }
 
   /* PROTOCOL CARDS */
   .protocol-steps { display: flex; flex-direction: column; gap: 1px; margin-top: 1.5rem; border-radius: 4px; overflow: hidden; }
   .protocol-step { display: grid; grid-template-columns: 44px 1fr; gap: 1rem; padding: 1.1rem 1.25rem; background: var(--card-bg); align-items: start; }
-  .p-num { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--terracotta); font-weight: 600; padding-top: 3px; }
+  .p-num { font-family: var(--mono); font-size: 0.78rem; color: var(--terracotta); font-weight: 600; padding-top: 3px; }
   .p-title { font-weight: 600; font-size: 0.92rem; color: var(--ink); margin-bottom: 0.3rem; }
   .p-desc { font-size: 0.85rem; color: var(--ink-light); line-height: 1.62; }
 
@@ -93,27 +95,27 @@
   /* STAT TILES */
   .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--rule); border-radius: 4px; overflow: hidden; margin-top: 1.5rem; }
   .stat-tile { background: var(--card-bg); padding: 1.25rem; text-align: center; }
-  .stat-num { font-family: 'Playfair Display', serif; font-size: 1.9rem; font-weight: 700; color: var(--green); line-height: 1; margin-bottom: 0.35rem; }
-  .stat-label { font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; color: var(--ink-light); letter-spacing: 0.06em; }
+  .stat-num { font-family: var(--sans); font-size: 1.9rem; font-weight: 700; color: var(--green); line-height: 1; margin-bottom: 0.35rem; }
+  .stat-label { font-family: var(--mono); font-size: 0.65rem; color: var(--ink-light); letter-spacing: 0.06em; }
 
   /* TWO COL */
   .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1.5rem; }
   .info-card { background: var(--card-bg); padding: 1.4rem; border-left: 3px solid var(--rule); }
   .info-card.green { border-color: var(--green); }
   .info-card.terra { border-color: var(--terracotta); }
-  .card-label { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--terracotta); margin-bottom: 0.4rem; }
+  .card-label { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--terracotta); margin-bottom: 0.4rem; }
   .info-card.green .card-label { color: var(--green); }
   .card-title { font-weight: 600; font-size: 0.92rem; color: var(--ink); margin-bottom: 0.4rem; }
   .card-body { font-size: 0.85rem; color: var(--ink-light); line-height: 1.65; }
 
   /* PAPER BLOCK */
   .paper-block { background: var(--card-bg); border-left: 3px solid var(--green); padding: 1.5rem; border-radius: 0 3px 3px 0; margin-top: 1.5rem; }
-  .paper-venue { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; letter-spacing: 0.1em; color: var(--terracotta); margin-bottom: 0.5rem; }
-  .paper-title { font-family: 'Playfair Display', serif; font-size: 1.05rem; font-weight: 600; color: var(--ink); margin-bottom: 0.6rem; line-height: 1.4; }
+  .paper-venue { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.1em; color: var(--terracotta); margin-bottom: 0.5rem; }
+  .paper-title { font-family: var(--sans); font-size: 1.05rem; font-weight: 600; color: var(--ink); margin-bottom: 0.6rem; line-height: 1.4; }
   .paper-desc { font-size: 0.88rem; color: var(--ink-light); line-height: 1.65; }
 
   .page-footer { padding: 2rem 0; border-top: 1px solid var(--rule); }
-  .footer-link { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--ink-light); text-decoration: none; letter-spacing: 0.04em; }
+  .footer-link { font-family: var(--mono); font-size: 0.78rem; color: var(--ink-light); text-decoration: none; letter-spacing: 0.04em; }
   .footer-link:hover { color: var(--green); }
 
   @media (max-width: 768px) {
@@ -124,11 +126,12 @@
     .protocol-step { grid-template-columns: 36px 1fr; }
   }
 </style>
+<link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
 
 <nav>
-  <a class="nav-brand" href="/">JINESH NANAL</a>
+  <a class="nav-brand" href="index.html">jinesh.nanal</a>
   <a class="nav-back" href="/">Back to portfolio</a>
 </nav>
 
@@ -243,7 +246,7 @@
 
     <!-- Architecture Flowchart SVG -->
     <div class="arch-wrap">
-      <p style="font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--ink-light);margin-bottom:1.25rem;letter-spacing:0.06em;">Fig. 2 (recreated). Shared CNN backbone feeding two heads: per-frame CNN classifier (top path) and temporal CNN-LSTM (bottom path).</p>
+      <p style="font-family:var(--mono);font-size:0.68rem;color:var(--ink-light);margin-bottom:1.25rem;letter-spacing:0.06em;">Fig. 2 (recreated). Shared CNN backbone feeding two heads: per-frame CNN classifier (top path) and temporal CNN-LSTM (bottom path).</p>
       <svg viewBox="0 0 860 260" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:860px;display:block;">
         <defs>
           <marker id="a" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0 0, 7 2.5, 0 5" fill="#C8B89A"/></marker>
@@ -485,5 +488,6 @@
   </div>
 
 </div>
+<script src="assets/site.js"></script>
 </body>
 </html>
