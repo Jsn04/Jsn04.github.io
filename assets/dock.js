@@ -35,7 +35,7 @@
   function place() { // under the heading where that space is free, else at the far end of its line; smaller if the line is short
     spots.forEach(p => {
       const under = p.under && wide(), box = p.h.getBoundingClientRect(), words = [...p.h.querySelectorAll('.w')], end = words.length ? Math.max(...words.map(w => w.getBoundingClientRect().right)) - box.left : 150;
-      const room = under ? box.width : box.width - end - 12; p.px = room >= W * 4 && wide() ? 4 : room >= W * 3 ? 3 : 2; p.c.style.width = W * p.px + 'px'; p.c.classList.toggle('under', !!under); p.c.hidden = room < W * 2; paint(p);
+      const room = under ? box.width : box.width - end - 12; p.px = room >= W * 3 ? 3 : 2; p.c.style.width = W * p.px + 'px'; p.c.classList.toggle('under', !!under); p.c.hidden = room < W * 2; paint(p);
     });
   }
   function build() {
@@ -103,7 +103,7 @@
     if (goalIs && d < (goalIs.lap ? 44 : 9) && z === 0) { settle(goalIs); return; }
     draw(now, v); if (moving || v > 1 || z > 0) requestAnimationFrame(step); else on = false; // standing still, the slow clock below takes over
   }
-  const size = () => { px = at && at.px ? at.px : ride || mode === 'follow' ? 2 : wide() ? 4 : 3; cv.style.width = N * px + 'px'; seen = ''; };
+  const size = () => { px = at && at.px ? at.px : 2; cv.style.width = N * px + 'px'; seen = ''; };
   setInterval(() => { // ten steps a second is plenty for a pixel character
     if (document.hidden || !out) return; const now = performance.now(); if (++tick % 32 === 0) wink = now + 160; if (tick % 32 < 3) showMini();
     if (at) { const p = at; goal(); if (mode === 'follow' || goalIs !== p) { unsettle(); return; } if (p.lap) return; p.t = (now - p.from) / 1000; paint(p, p.t); return; }

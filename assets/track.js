@@ -96,13 +96,14 @@
   const SVS = `#version 300 es
   layout(location=0) in vec2 p; out vec2 n; void main(){ n=p; gl_Position=vec4(p,.9999,1.); }`;
   const SFS = `#version 300 es
-  precision highp float; in vec2 n; out vec4 o; uniform vec3 uF,uU,uRr; uniform vec2 uK; uniform float uN,uX; uniform vec2 uS;
-  void main(){ vec3 d=normalize(uF+uRr*(n.x-uS.x)*uK.x+uU*(n.y-uS.y)*uK.y); float t=clamp(d.y*1.7,0.,1.);
-    vec3 c=mix(mix(vec3(.984,.968,.925),vec3(.850,.898,.872),t),mix(vec3(.135,.166,.145),vec3(.066,.082,.073),t),uN);
-    float a=atan(d.x,-d.z), e=d.y, w=max(fwidth(e),1e-4); vec3 S=normalize(vec3(-uX,mix(.150,.170,uN),-1.)); float z=dot(S,uF);
-    if(z>.05){ float r=length((n-uS)*uK-vec2(dot(S,uRr),dot(S,uU))/z)-mix(.050,.036,uN); c=mix(c,mix(vec3(.952,.760,.545),vec3(.800,.850,.800),uN),clamp(.5-r/max(fwidth(r),1e-4),0.,1.)); } // a low sun, or the moon, always round
+  precision highp float; in vec2 n; out vec4 o; uniform vec3 uF,uU,uRr; uniform vec2 uK; uniform float uN; uniform vec2 uS;
+  void main(){ vec3 d=normalize(uF+uRr*(n.x-uS.x)*uK.x+uU*(n.y-uS.y)*uK.y); float t=smoothstep(0.,.40,d.y);
+    vec3 c=mix(mix(vec3(.972,.948,.888),vec3(.988,.988,.980),t),mix(vec3(.150,.190,.163),vec3(.067,.078,.071),t),uN);
+    float a=atan(d.x,-d.z), e=d.y, w=max(fwidth(e),1e-4); vec3 S=normalize(vec3(0.,mix(.090,.104,uN),-1.)); float z=dot(S,uF);
+    if(z>.05){ float r=length((n-uS)*uK-vec2(dot(S,uRr),dot(S,uU))/z)-mix(.088,.056,uN); vec3 glow=mix(vec3(.957,.780,.575),vec3(.800,.850,.800),uN); c=mix(c,glow,mix(.30,.10,uN)*exp(-max(r,0.)*7.)); c=mix(c,glow,clamp(.5-r/max(fwidth(r),1e-4),0.,1.)); } // a low sun, or the moon, always round
     float far=.052+.020*sin(a*3.1+.6)+.010*sin(a*7.3+2.), low=.026+.012*sin(a*4.7+2.4)+.005*sin(a*11.);
     c=mix(c,mix(vec3(.838,.880,.828),vec3(.108,.138,.118),uN),clamp((far-e)/w+.5,0.,1.)); c=mix(c,mix(vec3(.745,.812,.745),vec3(.085,.110,.094),uN),clamp((low-e)/w+.5,0.,1.));
+    c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/170.; // a little grain keeps the sky smooth
     o=vec4(c,1.); }`;
 
   // ---------- small matrix helpers ----------
@@ -167,7 +168,7 @@
     api.scale = 1;
     api.resize = () => { cw = canvas.clientWidth; ch = canvas.clientHeight; const d = Math.min(window.devicePixelRatio || 1, Math.sqrt(3.4e6 / Math.max(1, cw * ch))) * api.scale; canvas.width = Math.round(cw * d); canvas.height = Math.round(ch * d); gl.viewport(0, 0, canvas.width, canvas.height); };
 
-    // cam: {eye, aim, up, fov, lead, trail, fog, draw, rise, sx, sy, cut, sun}; sx/sy slide the picture into the frame, cut is the frame itself (insets in px)
+    // cam: {eye, aim, up, fov, lead, trail, fog, draw, rise, sx, sy}; sx/sy slide the picture, so the horizon can sit where the words end
     api.at = at;
     api.draw = function (cam) {
       if (!cw) api.resize();
@@ -178,12 +179,11 @@
       const A = 1 / tx, B = 1 / ty, C = (far + near) / (near - far), D = 2 * far * near / (near - far), VP = new Float32Array(16);
       for (let i = 0; i < 4; i++) { const k = i * 4; VP[k] = A * V[k]; VP[k + 1] = B * V[k + 1]; VP[k + 2] = C * V[k + 2] + D * V[k + 3]; VP[k + 3] = -V[k + 2]; VP[k] += cam.sx * VP[k + 3]; VP[k + 1] += cam.sy * VP[k + 3]; }
 
-      const z = canvas.width / cw, [ct, cr, cb, cl] = cam.cut; gl.enable(gl.SCISSOR_TEST); gl.scissor(Math.floor(cl * z), Math.floor(cb * z), Math.ceil((cw - cl - cr) * z) + 1, Math.ceil((ch - ct - cb) * z) + 1); // no work outside the frame
       gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.useProgram(world.p); gl.uniformMatrix4fv(world.u.uVP, false, VP); gl.uniform3fv(world.u.uEye, eye);
       gl.uniform1f(world.u.uN, api.night); gl.uniform1f(world.u.uLead, cam.lead); gl.uniform1f(world.u.uFog, cam.fog); gl.uniform1f(world.u.uUp, cam.rise); gl.uniform1f(world.u.uDraw, cam.draw); gl.uniform1f(world.u.uTrail, cam.trail);
       gl.bindVertexArray(ground.vao); gl.drawArrays(gl.TRIANGLES, 0, ground.n);
-      gl.useProgram(sky.p); gl.uniform3fv(sky.u.uF, f); gl.uniform3fv(sky.u.uU, u); gl.uniform3fv(sky.u.uRr, r); gl.uniform2f(sky.u.uK, tx, ty); gl.uniform1f(sky.u.uN, api.night); gl.uniform2f(sky.u.uS, cam.sx, cam.sy); gl.uniform1f(sky.u.uX, cam.sun);
+      gl.useProgram(sky.p); gl.uniform3fv(sky.u.uF, f); gl.uniform3fv(sky.u.uU, u); gl.uniform3fv(sky.u.uRr, r); gl.uniform2f(sky.u.uK, tx, ty); gl.uniform1f(sky.u.uN, api.night); gl.uniform2f(sky.u.uS, cam.sx, cam.sy);
       gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLES, 0, 3);
       if (!api.ready) return;
       gl.useProgram(paint.p); gl.uniformMatrix4fv(paint.u.uVP, false, VP); gl.uniform3fv(paint.u.uEye, eye); gl.uniform1f(paint.u.uN, api.night); gl.uniform1i(paint.u.uTex, 0); gl.uniform1f(paint.u.uFog, cam.fog); gl.uniform1f(paint.u.uInk, Math.min(1, Math.max(0, cam.draw * 9 - .9)));
