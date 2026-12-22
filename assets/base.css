@@ -54,7 +54,7 @@ nav.top { position: sticky; top: 0; z-index: 50; display: flex; justify-content:
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; } ::view-transition-new(root) { z-index: 1; }
 
 /* the pixel skater: small canvases blown up with hard edges */
-#buddy, .perch, .mini, .ico { image-rendering: pixelated; } #buddy { display: none; position: fixed; z-index: 61; left: 0; top: 0; pointer-events: none; will-change: transform; } .puff { position: fixed; z-index: 59; pointer-events: none; }
+#buddy, .perch, .mini, .ico { image-rendering: pixelated; } #buddy { display: none; position: fixed; z-index: 59; left: 0; top: 0; pointer-events: none; will-change: transform; } .puff { position: fixed; z-index: 59; pointer-events: none; }
 .has-perch { position: relative; } .perch { position: absolute; right: 0; bottom: 0; height: auto; max-width: none; } .perch.under { right: auto; left: 0; bottom: auto; top: calc(100% + 26px); }
 #say { position: fixed; z-index: 62; left: 0; top: 0; padding: 7px 13px; border-radius: 6px; background: var(--green); color: #f4f6f1; font: 500 15px/1.35 var(--sans); white-space: nowrap; pointer-events: none; box-shadow: 0 0 0 2.5px var(--bg), 0 8px 22px -8px #0007; opacity: 0; scale: .8; transition: opacity .18s, scale .35s cubic-bezier(.3, 1.6, .5, 1); } #say.on { opacity: 1; scale: 1; } [data-theme="dark"] #say { background: #dbe5da; color: #17201a; }
 body:not(:has(.tape-wrap)) { padding-bottom: 170px; } /* room for the panel under the last line */

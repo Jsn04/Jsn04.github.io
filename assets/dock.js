@@ -8,7 +8,7 @@
   // ---------- panel ----------
   const dock = document.createElement('div'); dock.id = 'dock'; dock.setAttribute('role', 'group'); dock.setAttribute('aria-label', 'Page controls');
   const btn = (tip, label, svg) => `<button type="button" data-tip="${tip}" aria-label="${label}">${svg}</button>`;
-  dock.innerHTML = (still ? '' : `<div class="seg" role="group" aria-label="Cursor"><i></i>${btn('Cursor', 'Normal cursor', '<svg viewBox="0 0 24 24"><path d="M5 3l14 8.200-6 1.700-3.100 5.900z" fill="currentColor" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round"/></svg>'.replace(/00/g, ''))}${btn('Skater', mouse ? 'Skater follows the cursor' : 'Skater comes when you tap', '<canvas class="mini" width="16" height="22"></canvas>')}</div><span aria-hidden="true"></span>`)
+  dock.innerHTML = (still ? '' : `<div class="seg" role="group" aria-label="Cursor"><i></i>${btn('Cursor', 'Normal cursor', '<svg viewBox="0 0 24 24"><path d="M5 3l14 8.200-6 1.700-3.100 5.900z" fill="currentColor" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round"/></svg>'.replace(/00/g, ''))}${btn('Inline Freestyle Skating', mouse ? 'Skater follows the cursor' : 'Skater comes when you tap', '<canvas class="mini" width="16" height="22"></canvas>')}</div><span aria-hidden="true"></span>`)
     + `<div class="seg" role="group" aria-label="Theme"><i></i>${btn('Light', 'Light mode', '<svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.400" fill="currentColor" stroke="none"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></svg>'.replace(/00/g, ''))}${btn('Dark', 'Dark mode', '<svg class="moon" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z" fill="currentColor"/></svg>'.replace(/00/g, ''))}</div>`;
   document.body.append(dock);
   const segs = [...dock.querySelectorAll('.seg')], theme = segs.at(-1), set = (seg, n) => { seg.dataset.on = n; seg.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', i === n)); };
@@ -58,7 +58,7 @@
       goalIs = null;
       if (mouse) {
         if (cy > D.top - 12 && cx > D.left - 20 && cx < D.right + 20) { tx = clamp(cx, D.left + 20, D.right - 20); ty = D.top + 1; return; } // on top of the panel, not in front of its buttons
-        tx = cx + (x < cx ? -46 : 46); if (tx < 30 || tx > innerWidth - 30) tx = cx + (x < cx ? 46 : -46); ty = clamp(cy + 34, 90, innerHeight - 8);
+        tx = cx + (x < cx ? -30 : 30); if (tx < 20 || tx > innerWidth - 20) tx = cx + (x < cx ? 30 : -30); ty = clamp(cy + 24, 70, innerHeight - 8);
       } else if (performance.now() > pin) { const w = innerWidth - 80, k = (run % (2 * w) + 2 * w) % (2 * w); tx = 40 + (k < w ? k : 2 * w - k); ty = D.top + 1; }
       return;
     }
@@ -78,24 +78,24 @@
   function unsettle() { if (!at) return; const p = at; [x, y] = foot(p); x = clamp(x, 20, innerWidth - 20); y = clamp(y, 40, innerHeight + 40); p.here = false; p.hop = 0; if (p.lap) Lap.show(false); else paint(p); at = null; size(); cv.style.display = 'block'; seen = ''; hop(300); turn = 0; }
   function step(now) {
     const dt = last ? clamp((now - last) / 1000, .001, .034) : .016; last = now; goal();
-    const dx = tx - x, dy = ty - y, d = Math.hypot(dx, dy); if (!moving && d > (mode === 'follow' && mouse && cy < D.top - 12 ? 44 : 3)) moving = true; if (moving && d < 2.5) moving = false;
+    const dx = tx - x, dy = ty - y, d = Math.hypot(dx, dy); if (!moving && d > (mode === 'follow' && mouse && cy < D.top - 12 ? 28 : 3)) moving = true; if (moving && d < 2.5) moving = false;
     const want = moving ? Math.min(d * (goalIs === bendSpot ? 12 : 5.5) + 30, 2400) : 0, e = 1 - Math.exp(-dt * 9); vx += ((d ? dx / d : 0) * want - vx) * e; vy += ((d ? dy / d : 0) * want - vy) * e; if (!moving && Math.hypot(vx, vy) < 12) vx = vy = 0; x += vx * dt; y += vy * dt;
     const v = Math.hypot(vx, vy); ph += dt * (6 + v * .011);
     if (z > 0) { z += vz * dt; vz -= 1500 * dt; if (z <= 0) { z = 0; puff(x, y, 5); } }
     if (Math.abs(vx) > 34) f = Math.sign(vx); else if (mode === 'follow' && mouse && !moving) f = Math.sign(cx - x) || 1;
-    if (z === 0 && v > 420 && now - dust > 70) { dust = now; puff(x - f * 14, y, 1, f); }
+    if (z === 0 && v > 420 && now - dust > 70) { dust = now; puff(x - f * 3.5 * px, y, 1, f); }
     if (goalIs && d < (goalIs.lap ? 44 : 9) && z === 0) { settle(goalIs); return; }
     draw(now, v); if (moving || v > 1 || z > 0) requestAnimationFrame(step); else on = false; // standing still, the slow clock below takes over
   }
-  const size = () => { px = at && at.px ? at.px : wide() ? 4 : 3; cv.style.width = N * px + 'px'; seen = ''; };
+  const size = () => { px = at && at.px ? at.px : mode === 'follow' ? 2 : wide() ? 4 : 3; cv.style.width = N * px + 'px'; seen = ''; };
   setInterval(() => { // ten steps a second is plenty for a pixel character
     if (document.hidden || !out) return; const now = performance.now(); if (++tick % 32 === 0) wink = now + 160; if (tick % 32 < 3) showMini();
     if (at) { const p = at; goal(); if (mode === 'follow' || goalIs !== p) { unsettle(); return; } if (p.lap) return; p.t = (now - p.from) / 1000; paint(p, p.t); return; }
     if (on) return; if (mode === 'auto' && tick % 90 === 45) hail = now + 1300;
-    goal(); if (Math.hypot(tx - x, ty - y) > (mode === 'follow' && mouse ? 46 : 3)) wake(); else draw(now, 0);
+    goal(); if (Math.hypot(tx - x, ty - y) > (mode === 'follow' && mouse ? 30 : 3)) wake(); else draw(now, 0);
   }, 100);
 
-  const follow = yes => { set(tools, yes ? 1 : 0); mode = yes ? 'follow' : 'auto'; keep.set('buddy', yes ? '1' : '0'); if (at && yes) unsettle(); if (!cx) { cx = x; cy = y - 130; } wake(); };
+  const follow = yes => { set(tools, yes ? 1 : 0); mode = yes ? 'follow' : 'auto'; keep.set('buddy', yes ? '1' : '0'); if (at && yes) unsettle(); else size(); if (!cx) { cx = x; cy = y - 130; } wake(); };
   set(tools, 0); arrow.addEventListener('click', () => follow(false)); pick.addEventListener('click', () => { if (mode === 'follow') { hop(); return; } if (!out) enter(); follow(true); hop(470); speak(mouse ? 'I follow your mouse. Click for a jump!' : 'Tap anywhere and I skate there!', 3000); });
   if (mouse) addEventListener('pointermove', e => { cx = e.clientX; cy = e.clientY; if (mode === 'follow') wake(); }, { passive: true });
   let was = scrollY; addEventListener('scroll', () => { run += (scrollY - was) * .55; was = scrollY; wake(); }, { passive: true });
