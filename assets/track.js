@@ -52,16 +52,16 @@
 
   // ---------- shaders ----------
   const COMMON = `
-  uniform vec3 uEye; uniform float uN;
+  uniform vec3 uEye; uniform float uN, uFog;
   vec3 fogc(){ return mix(vec3(.988,.988,.980), vec3(.067,.078,.071), uN); }
-  vec3 fogged(vec3 c, vec3 w){ float d=distance(w,uEye); float f=1.-exp(-pow(d*mix(.0072,.0088,uN),1.7)); return mix(c,fogc(),clamp(f,0.,1.)); }`;
+  vec3 fogged(vec3 c, vec3 w){ float d=distance(w,uEye); float f=1.-exp(-uFog*pow(d*mix(.0072,.0088,uN),1.7)); return mix(c,fogc(),clamp(f,0.,1.)); }`;
   const VS = `#version 300 es
   layout(location=0) in vec3 p; layout(location=1) in vec2 uv; layout(location=2) in float m;
-  uniform mat4 uVP; out vec3 w; out vec2 q; flat out float mat;
-  void main(){ w=p; q=uv; mat=m; gl_Position=uVP*vec4(p,1.); }`;
+  uniform mat4 uVP; uniform float uUp; out vec3 w; out vec2 q; flat out float mat;
+  void main(){ w=p; q=uv; mat=m; if(m>1.5&&m<7.) w.y*=uUp; gl_Position=uVP*vec4(w,1.); }`;
   const FS = `#version 300 es
   precision highp float; in vec3 w; in vec2 q; flat in float mat; out vec4 o;
-  uniform float uLead, uHide;${COMMON}
+  uniform float uLead, uHide, uUp, uDraw, uTrail;${COMMON}
   const float LAP=${LAP.toFixed(4)};
   float ln(float x,float c,float wd){ float f=max(fwidth(x),1e-4); return clamp((wd*.5-abs(x-c))/f+.5,0.,1.)*min(1.,wd/f); }
   float path(float s){ float k=6.28318*s/LAP; return 3.7+1.9*cos(2.*k+.9)+.55*sin(5.*k); }
@@ -75,8 +75,9 @@
       c=mix(c,white,.45*step(fract(s/4.),.5)*max(ln(v,3.,.07),ln(v,6.,.07)));
       c=mix(c,white,.95*step(min(s,LAP-s),.3));
       float d=uLead-s, tail=smoothstep(0.,1.5,d)*(1.-smoothstep(50.,110.,d));
-      c=mix(c,mix(vec3(.74,.82,.74),vec3(.55,.66,.56),uN),ln(v,path(s),.18)*tail*.9);
-    } else if(mat<1.5){ c=mix(page,surf,.35*ln(v,-.9,.07)); // infield is the page itself
+      c=mix(c,mix(vec3(.74,.82,.74),vec3(.55,.66,.56),uN),ln(v,path(s),.18)*tail*.9*uTrail);
+      float head=uDraw*(LAP+6.); c=mix(c,vec3(.80,.87,.79),smoothstep(7.,0.,head-s)*step(uDraw,.999)); c=mix(page,c,clamp((head-s)*.8,0.,1.));
+    } else if(mat<1.5){ c=mix(page,surf,.35*ln(v,-.9,.07)*uUp); // infield is the page itself
     } else if(mat<2.5){ c=mix(surf,stand,.62); // apron
     } else if(mat<3.5){ c=mix(mix(vec3(.935,.945,.92),vec3(.20,.235,.21),uN),surf,step(v,.1)); // barrier
     } else if(mat<4.5){ // stands: quiet steps
@@ -84,13 +85,14 @@
       c=mix(c,mix(page,stand,.35),step(fract(s/(LAP/24.)),.03));
     } else if(mat<5.5){ c=mix(vec3(.90,.912,.882),vec3(.16,.188,.168),uN); // barrier top
     } else { c=page; }
+    if(mat>1.5&&mat<7.) c=mix(page,c,uUp);
     c=mix(c,page,uHide*smoothstep(15.,3.,w.x)); // far side stays blank while there is text over it
     o=vec4(fogged(c,w),1.);
   }`;
   const DFS = `#version 300 es
-  precision highp float; in vec3 w; in vec2 q; out vec4 o; uniform sampler2D uTex;${COMMON}
-  void main(){ float a=texture(uTex,q).a; vec3 c=mix(vec3(.988,.988,.980),vec3(.84,.87,.84),uN); float d=distance(w,uEye);
-    float f=1.-exp(-pow(d*mix(.0072,.0088,uN),1.7)); o=vec4(c,a*(1.-f)); }`;
+  precision highp float; in vec3 w; in vec2 q; out vec4 o; uniform sampler2D uTex; uniform vec2 uCut; uniform float uInk;${COMMON}
+  void main(){ float a=texture(uTex,q).a*uInk*clamp((q.y-uCut.x)*uCut.y*26.+.5,0.,1.); vec3 c=mix(vec3(.988,.988,.980),vec3(.84,.87,.84),uN); float d=distance(w,uEye);
+    float f=1.-exp(-uFog*pow(d*mix(.0072,.0088,uN),1.7)); o=vec4(c,a*(1.-f)); }`;
   const SVS = `#version 300 es
   layout(location=0) in vec2 p; out vec2 n; void main(){ n=p; gl_Position=vec4(p,.9999,1.); }`;
   const SFS = `#version 300 es
@@ -107,7 +109,7 @@
 
   // painted lettering: each line is squeezed to the full width of the track
   const MARKS = [
-    { s: 2.5, len: 15, o: [0.75, 8.25], lines: ['Jinesh', 'Nanal'] },
+    { s: 2.5, len: 15, o: [0.75, 8.25], lines: ['Jinesh', 'Nanal'], more: [['Builds', 'with AI'], ['Skates', 'for India']] },
     { s: 46, len: 9, o: [2, 7], lines: ['Team', 'India'] }
   ];
 
@@ -154,21 +156,19 @@
       }
       return Object.assign(mesh(a), { tex: null, def: m });
     });
-    const api = { LAP, night: 0, nightTo: 0, ready: false };
-    api.letters = () => { marks.forEach(m => { m.tex = letter(m.def.lines); }); api.ready = true; };
+    const api = { LAP, night: 0, ready: false, word: 0, next: 0, wipe: 0, mark: MARKS[0] };
+    api.letters = () => { marks.forEach(m => { m.tex = [m.def.lines, ...(m.def.more || [])].map(letter); }); api.words = marks[0].tex.length; api.ready = true; };
 
     let cw = 0, ch = 0;
     api.scale = 1;
     api.resize = () => { cw = canvas.clientWidth; ch = canvas.clientHeight; const d = Math.min(window.devicePixelRatio || 1, Math.sqrt(2e6 / Math.max(1, cw * ch))) * api.scale; canvas.width = Math.round(cw * d); canvas.height = Math.round(ch * d); gl.viewport(0, 0, canvas.width, canvas.height); };
 
-    // cam: {s,o,h, ls,lo,lh, roll, fov, lead, hide, sx, sy}; sx/sy slide the picture sideways/up, clear of the text
+    // cam: {eye, aim, up, fov, lead, trail, hide, fog, draw, rise, sx, sy}; sx/sy slide the picture sideways/up, clear of the text
+    api.at = at;
     api.draw = function (cam) {
       if (!cw) api.resize();
-      const eye = at(cam.s, cam.o, cam.h), aim = at(cam.ls, cam.lo, cam.lh);
-      const f = norm(sub(aim, eye)); let r = norm(cross(f, [0, 1, 0])), u = cross(r, f);
-      const c = Math.cos(cam.roll), n = Math.sin(cam.roll);
-      const r2 = [r[0] * c + u[0] * n, r[1] * c + u[1] * n, r[2] * c + u[2] * n], u2 = [u[0] * c - r[0] * n, u[1] * c - r[1] * n, u[2] * c - r[2] * n];
-      r = r2; u = u2;
+      const eye = cam.eye, aim = cam.aim;
+      const f = norm(sub(aim, eye)); const r = norm(cross(f, norm(cam.up))), u = cross(r, f);
       const asp = cw / ch, ty = Math.tan(cam.fov / 2), tx = ty * asp, near = 0.15, far = 600;
       const V = [r[0], u[0], -f[0], 0, r[1], u[1], -f[1], 0, r[2], u[2], -f[2], 0, -dot(r, eye), -dot(u, eye), dot(f, eye), 1];
       const A = 1 / tx, B = 1 / ty, C = (far + near) / (near - far), D = 2 * far * near / (near - far), VP = new Float32Array(16);
@@ -176,14 +176,18 @@
 
       gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.useProgram(world.p); gl.uniformMatrix4fv(world.u.uVP, false, VP); gl.uniform3fv(world.u.uEye, eye);
-      gl.uniform1f(world.u.uN, api.night); gl.uniform1f(world.u.uLead, cam.lead); gl.uniform1f(world.u.uHide, cam.hide);
+      gl.uniform1f(world.u.uN, api.night); gl.uniform1f(world.u.uLead, cam.lead); gl.uniform1f(world.u.uHide, cam.hide); gl.uniform1f(world.u.uFog, cam.fog); gl.uniform1f(world.u.uUp, cam.rise); gl.uniform1f(world.u.uDraw, cam.draw); gl.uniform1f(world.u.uTrail, cam.trail);
       gl.bindVertexArray(ground.vao); gl.drawArrays(gl.TRIANGLES, 0, ground.n);
       gl.useProgram(sky.p); gl.uniform3fv(sky.u.uF, f); gl.uniform3fv(sky.u.uU, u); gl.uniform3fv(sky.u.uRr, r); gl.uniform2f(sky.u.uK, tx, ty); gl.uniform1f(sky.u.uN, api.night); gl.uniform2f(sky.u.uS, cam.sx, cam.sy);
       gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLES, 0, 3);
       if (!api.ready) return;
-      gl.useProgram(paint.p); gl.uniformMatrix4fv(paint.u.uVP, false, VP); gl.uniform3fv(paint.u.uEye, eye); gl.uniform1f(paint.u.uN, api.night); gl.uniform1i(paint.u.uTex, 0);
+      gl.useProgram(paint.p); gl.uniformMatrix4fv(paint.u.uVP, false, VP); gl.uniform3fv(paint.u.uEye, eye); gl.uniform1f(paint.u.uN, api.night); gl.uniform1i(paint.u.uTex, 0); gl.uniform1f(paint.u.uFog, cam.fog); gl.uniform1f(paint.u.uInk, Math.min(1, Math.max(0, cam.draw * 9 - .9)));
       gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-2, -4);
-      marks.forEach(m => { gl.bindTexture(gl.TEXTURE_2D, m.tex); gl.bindVertexArray(m.vao); gl.drawArrays(gl.TRIANGLES, 0, m.n); });
+      const say = (m, tex, cut, side) => { gl.uniform2f(paint.u.uCut, cut, side); gl.bindTexture(gl.TEXTURE_2D, tex); gl.bindVertexArray(m.vao); gl.drawArrays(gl.TRIANGLES, 0, m.n); };
+      marks.forEach((m, i) => { // the first mark can be half old word, half new one
+        if (i || api.wipe <= 0) say(m, m.tex[i ? 0 : api.word], -1, 1);
+        else { say(m, m.tex[api.word], api.wipe, 1); say(m, m.tex[api.next], api.wipe, -1); }
+      });
       gl.disable(gl.POLYGON_OFFSET_FILL); gl.depthMask(true);
     };
     api.bank = bank;

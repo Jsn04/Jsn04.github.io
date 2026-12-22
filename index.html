@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jinesh Nanal, AI engineer and Team India skater</title>
 <meta name="description" content="Jinesh Nanal: Applied AI Engineer at Gruve AI, ex-NVIDIA, founder of AthleteIQ, ML reliability researcher and Team India inline skater.">
-<script>(function(){var t=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);document.documentElement.classList.add('js');})();</script>
+<script>(function(){var t=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);var r=document.documentElement,c=r.classList;c.add('js','pre');setTimeout(function(){c.remove('pre')},3500);var n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];if(!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&(n&&n.type==='reload'||!sessionStorage.getItem('lap'))){c.add('boot');setTimeout(function(){if(!window.lap)c.remove('boot')},3500)}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
@@ -15,7 +15,7 @@
 <body>
 
 <nav class="top" aria-label="Main">
-  <a class="name" href="#top">Jinesh Nanal</a>
+  <a class="name" href="#top"><i class="wheel" aria-hidden="true"><svg viewBox="0 0 48 48"><path fill="currentColor" fill-rule="evenodd" d="M24 1a23 23 0 1 0 0 46 23 23 0 0 0 0-46Zm0 8a15 15 0 1 1 0 30 15 15 0 0 1 0-30Z"/><circle cx="24" cy="24" r="5" fill="currentColor"/><g fill="currentColor"><circle cx="24" cy="14.5" r="2.6"/><circle cx="33" cy="21" r="2.6"/><circle cx="29.6" cy="31.7" r="2.6"/><circle cx="18.4" cy="31.7" r="2.6"/><circle cx="15" cy="21" r="2.6"/></g></svg></i><span>Jinesh Nanal</span></a>
   <button id="menu" type="button" aria-expanded="false">Menu</button>
   <div class="links">
     <a href="#experience">Work</a><a href="#research">Research</a><a href="#projects">Projects</a><a href="#about">About</a><a href="#contact">Contact</a><a href="cv.html">CV</a>
@@ -25,13 +25,20 @@
 
 <main id="top">
   <header class="hero">
-    <div class="view"><canvas id="track" aria-hidden="true"></canvas></div>
+    <div class="view"><canvas id="track" aria-hidden="true"></canvas>
+      <div class="marks" aria-hidden="true">
+        <svg viewBox="0 0 48 48"><path d="M3 25h9l5-14 9 27 6-18 3 5h10"/></svg>
+        <svg viewBox="0 0 48 48"><path d="M3 24s8-14 21-14 21 14 21 14-8 14-21 14S3 24 3 24Z"/><circle cx="24" cy="24" r="6.5"/></svg>
+        <svg viewBox="0 0 48 48"><path d="M10 12 24 24 10 36M24 24l14-9M24 24l14 9"/><g class="fill"><circle cx="9" cy="11" r="4.5"/><circle cx="9" cy="37" r="4.5"/><circle cx="24" cy="24" r="5.5"/><circle cx="39" cy="14" r="4.5"/><circle cx="39" cy="34" r="4.5"/></g></svg>
+        <svg viewBox="0 0 48 48"><path d="M15 3l6 14M33 3l-6 14"/><circle cx="24" cy="30" r="13.5"/><path d="M20.5 27l4-3v12"/></svg>
+      </div></div>
     <div class="intro">
       <div>
         <h1 class="up">Applied AI engineer and Team India inline skater</h1>
-        <p>I work on LLM infrastructure at Gruve AI, run AthleteIQ for sports academies across India, and research how models hold up on new data. Previously at NVIDIA.</p>
-        <p class="acts"><a class="btn" href="#contact">Get in touch</a><a class="btn line" href="cv.html">View CV</a></p>
+        <p class="late">I work on LLM infrastructure at Gruve AI, run AthleteIQ for sports academies across India, and research how models hold up on new data. Previously at NVIDIA.</p>
+        <p class="acts late"><a class="btn" href="#contact">Get in touch</a><a class="btn line" href="cv.html">View CV</a></p>
       </div>
+      <span class="cue late" aria-hidden="true">Scroll to skate</span>
     </div>
   </header>
 

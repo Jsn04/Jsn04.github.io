@@ -6,7 +6,7 @@
 
   // ---------- track ----------
   const canvas = $('#track'), hero = $('.hero'), text = $('.intro > div'), scene = window.Track && Track(canvas);
-  if (!scene) { canvas.remove(); hero.style.height = '100vh'; }
+  if (!scene) { canvas.remove(); hero.style.height = '100vh'; root.classList.remove('boot'); }
   else {
     // scroll progress: metres along the lap, metres out, height, how far ahead we look, at what height
     const KEYS = [[0, -6.5, 4.5, 11, 13, 0], [.3, -2, 4.3, 7, 14, .1], [.62, 14, 3.6, 2.4, 15, .7], [1, 40, 3.2, 1.7, 14, .9]];
@@ -19,26 +19,53 @@
       });
     };
     const dark = () => root.dataset.theme === 'dark' ? 1 : 0;
-    let intro = still ? 1 : 0, queued = false, last = 0, slow = 0, vh = 1;
+    const boot = root.classList.contains('boot'), marks = [...document.querySelectorAll('.marks svg')], wheel = $('.wheel');
+    window.lap = true; try { sessionStorage.setItem('lap', '1'); } catch {}
+    const mix = (a, b, t) => a + (b - a) * t, mix3 = (a, b, t) => a.map((v, i) => mix(v, b[i], t)), io = t => t < .5 ? 4 * t * t * t : 1 - (2 - 2 * t) ** 3 / 2;
+    const END = boot ? 2.75 : 1.3;
+    let T = still ? 9 : boot ? -.15 : 0, rate = 1, shown = -1, flown = !boot, landed = !boot, queued = false, last = 0, slow = 0, vh = 1, pass = -1, trail = 1, px = 0, py = 0, mx = 0, my = 0;
+    const land = () => { if (landed) return; landed = true; root.classList.remove('boot'); $('h1').classList.add('in'); };
+    // the last symbol is the wheel; it rolls from the middle of the oval up to the name
+    const fly = () => {
+      if (flown) return; flown = true; marks.forEach(m => m.classList.replace('on', 'off')); wheel.classList.add('go');
+      const r = wheel.getBoundingClientRect(), v = canvas.getBoundingClientRect(), x = v.left + v.width / 2 - r.left - r.width / 2, y = v.top + v.height / 2 - r.top - r.height / 2, big = 84 / r.width;
+      wheel.animate([{ transform: `translate(${x}px,${y}px) scale(${big * .3}) rotate(-120deg)`, opacity: 0, easing: 'cubic-bezier(.3,1.4,.5,1)' }, { transform: `translate(${x}px,${y}px) scale(${big}) rotate(0deg)`, opacity: 1, offset: .24, easing: 'cubic-bezier(.6,0,.2,1)' }, { transform: 'none', opacity: 1 }].map((k, i) => i === 2 ? { ...k, transform: 'translate(0,0) scale(1) rotate(-720deg)' } : k), { duration: 1250 });
+    };
     scene.night = dark();
     const ask = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
     function draw(ms) {
       queued = false;
-      const gap = ms - last, dt = clamp(gap / 1000, .001, .05); last = ms;
-      if (scrollY > hero.offsetHeight || document.hidden) return; // off screen: no work at all
-      const settling = intro < 1 || Math.abs(dark() - scene.night) > .004;
+      const gap = last ? ms - last : 0, dt = clamp(gap / 1000, .001, .05); last = ms;
+      if (document.hidden) return;
+      if (scrollY > hero.offsetHeight) { if (boot) { T = 9; flown = true; land(); } return; } // off screen: no work at all
+      if (scrollY > 8) rate = 5; // scrolling skips ahead
+      if (T < END) T += clamp(gap / 1000, .001, .1) * rate;
+      if (boot && !landed) {
+        const n = clamp(Math.floor(T / .26), 0, marks.length - 1); if (!flown && n !== shown) { if (shown >= 0) marks[shown].classList.replace('on', 'off'); marks[n].classList.add('on'); shown = n; }
+        if (T > 1.02) fly(); if (T > 1.95) land();
+      }
+      mx += (px - mx) * (1 - Math.exp(-dt * 5)); my += (py - my) * (1 - Math.exp(-dt * 5)); if (Math.abs(px - mx) + Math.abs(py - my) < .003) { mx = px; my = py; }
+      if (pass >= 0) { pass += dt / 1.7; if (pass >= 1) { pass = -1; trail = 0; if (scene.wipe > 0) { scene.word = scene.next; scene.wipe = 0; } } } else trail = Math.min(1, trail + dt * 2);
+      const settling = T < END || pass >= 0 || trail < 1 || mx !== px || my !== py || Math.abs(dark() - scene.night) > .004;
       // three slow frames in a row while moving: draw fewer pixels from then on
       if (settling && gap < 250) { slow = gap > 28 ? slow + 1 : 0; if (slow > 2 && scene.scale > .5) { scene.scale -= .25; slow = 0; scene.resize(); } }
-      if (scene.ready) intro = clamp(intro + dt / 1.8);
       scene.night += (dark() - scene.night) * (still ? 1 : 1 - Math.exp(-dt * 7)); if (Math.abs(dark() - scene.night) <= .004) scene.night = dark();
       const p = still ? 0 : clamp(scrollY / (vh * (innerWidth > 900 ? 1.35 : 3.6))), [s, o, h, ahead, lh] = at(p), low = clamp((11 - h) / 9);
       const asp = canvas.clientWidth / canvas.clientHeight, side = innerWidth > 900 ? 1 - ease(clamp(p / .6)) : 0;
+      // from straight above the oval, down to the start line
+      const wide = asp > 1, fov = clamp(2 * Math.atan(.42 / asp), .92, 1.5), ty = Math.tan(fov / 2), H = wide ? Math.max(62 / (.62 * ty * asp), 27 / (.5 * ty)) : Math.max(27 / (.74 * ty * asp), 62 / (.7 * ty));
+      const k = still ? 1 : boot ? io(clamp((T - 1.05) / 1.7)) : mix(.6, 1, 1 - (1 - clamp(T / END)) ** 3), near = 1 - p;
+      const kk = 1 - (1 - k) ** 2; // sideways first, so the track stays in view on the way down
+      const eye = scene.at(s, o + mx * .7 * near, h - my * .35 * near), aim = scene.at(s + ahead, o * .75 + 1.1 + mx * 1.5 * near, lh + scene.bank(s + ahead) * .3 - my * .5 * near);
+      let lead = s + 13 * low + 1.5, tr = trail;
+      if (pass >= 0) { lead = mix(-4, 118, pass * pass * (1.6 - .6 * pass)); if (scene.next !== scene.word) scene.wipe = clamp((lead - scene.mark.s) / scene.mark.len, 0, 1.05); }
+      if (boot && T < END) { lead = -99; tr = 0; if (T >= END - dt * 2) trail = 0; }
       scene.draw({
-        s, o, h: h + (1 - ease(intro)) * 5, ls: s + ahead, lo: o * .75 + 1.1, lh: lh + scene.bank(s + ahead) * .3, roll: 0,
-        fov: clamp(2 * Math.atan(.42 / asp), .92, 1.5), lead: s + 13 * low + 1.5, hide: 1 - ease(clamp((p - .3) / .3)),
-        sx: side * .42, sy: innerWidth > 900 ? 0 : .34 * (1 - .5 * ease(p))
+        eye: k < 1 ? [mix(0, eye[0], kk), H * (eye[1] / H) ** k, mix(.01, eye[2], kk)] : eye, aim: k < 1 ? mix3([0, 0, 0], aim, kk) : aim, up: k < 1 ? mix3(wide ? [-1, 0, 0] : [0, 0, -1], [0, 1, 0], k) : [0, 1, 0],
+        fov, lead, trail: tr, fog: k * k, draw: boot ? io(clamp(T / 1.2)) * .999 + (T > 1.2 ? .001 : 0) : 1, rise: boot ? ease(clamp((T - .95) / .6)) : 1, hide: (1 - ease(clamp((p - .3) / .3))) * k ** 6,
+        sx: side * .42 * k, sy: (innerWidth > 900 ? 0 : .34 * (1 - .5 * ease(p))) * k
       });
-      if (scene.ready) canvas.classList.add('on'); // fade in only once a finished frame exists
+      canvas.classList.add('on');
       text.style.opacity = innerWidth > 900 && !still ? 1 - clamp((p - .18) / .2) : 1;
       if (settling) ask();
     }
@@ -46,6 +73,10 @@
     addEventListener('scroll', ask, { passive: true }); addEventListener('resize', size); addEventListener('themechange', ask); document.addEventListener('visibilitychange', ask);
     canvas.addEventListener('webglcontextlost', () => canvas.classList.remove('on'));
     size();
+    // every few seconds a streak of light races by and repaints the words on the track
+    if (!still) setInterval(() => { if (T >= END && pass < 0 && scene.ready && !document.hidden && scrollY < vh * .3) { scene.next = (scene.word + 1) % scene.words; pass = 0; ask(); } }, 5200);
+    if (!still && matchMedia('(hover: hover)').matches) { hero.addEventListener('pointermove', e => { px = e.clientX / innerWidth * 2 - 1; py = e.clientY / vh * 2 - 1; ask(); }, { passive: true }); hero.addEventListener('pointerleave', () => { px = py = 0; ask(); }); }
+    if (boot) { setTimeout(() => { if (!document.hidden) land(); }, 6000); ['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach(t => addEventListener(t, () => { rate = 5; }, { once: true, passive: true })); }
     const paint = () => { scene.letters(); ask(); };
     Promise.race([document.fonts.load('700 100px "Instrument Sans"', 'Jinesh'), new Promise(r => setTimeout(r, 2000))]).then(paint, paint);
   }
@@ -56,9 +87,11 @@
     h.textContent = ''; words.forEach((t, n) => { const o = document.createElement('span'), i = document.createElement('span'); o.className = 'w'; i.style.setProperty('--n', n); i.textContent = t; o.append(i); h.append(o, ' '); });
   });
 
+  root.classList.remove('pre');
+
   // ---------- things rise into place once ----------
   const seen = (els, opt, fn) => { const io = new IntersectionObserver(l => l.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); fn(e.target); } }), opt); els.forEach(e => io.observe(e)); };
-  const rv = [...document.querySelectorAll('.rv, .up, svg.bend')];
+  const rv = [...document.querySelectorAll('.rv, .up, svg.bend')].filter(e => !(e.tagName === 'H1' && root.classList.contains('boot')));
   rv.forEach(e => { const kin = [...e.parentElement.children].filter(x => x.classList.contains('rv')); if (!e.closest('.lap, .news ol')) e.style.setProperty('--i', kin.indexOf(e) % 4); });
   seen(rv, { rootMargin: '0px 0px -4% 0px' }, e => e.classList.add('in'));
 
