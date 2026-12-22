@@ -6,8 +6,7 @@
 <title>Smart Helmet</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@300..800&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=DM+Mono:wght@400;500&family=Caveat:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
 <script>(function(){var t=localStorage.getItem('theme');if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
 <style>
   :root {
@@ -150,16 +149,18 @@
   footer { padding: 2.5rem; text-align: center; border-top: 1px solid var(--rule); }
   .footer-note { font-family: var(--mono); font-size: 0.72rem; color: #7A6E62; letter-spacing: 0.06em; }
 </style>
+<link rel="stylesheet" href="assets/base.css">
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
 
-<nav>
-  <a href="index.html" class="nav-brand">jinesh.nanal</a>
-  <a href="index.html#projects" class="nav-back">
-    <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    Back to Projects
-  </a>
+<nav class="top" aria-label="Main">
+  <a class="name" href="index.html">Jinesh Nanal</a>
+  <button id="menu" type="button" aria-expanded="false">Menu</button>
+  <div class="links">
+    <a href="index.html#experience">Work</a><a href="index.html#research">Research</a><a href="index.html#projects">Projects</a><a href="index.html#about">About</a><a href="index.html#contact">Contact</a><a href="cv.html">CV</a>
+    <button id="lights" type="button">Dark</button>
+  </div>
 </nav>
 
 <div class="container">

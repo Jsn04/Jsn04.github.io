@@ -6,8 +6,7 @@
 <title>SkillMatch v2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@300..800&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=DM+Mono:wght@400;500&family=Caveat:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
 <script>(function(){var t=localStorage.getItem('theme');if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
 <style>
   :root {
@@ -135,13 +134,18 @@
     .ai-layer-desc { grid-column: 2 / 3; }
   }
 </style>
+<link rel="stylesheet" href="assets/base.css">
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
 
-<nav>
-  <a class="nav-brand" href="index.html">jinesh.nanal</a>
-  <a class="nav-back" href="/">← Back to portfolio</a>
+<nav class="top" aria-label="Main">
+  <a class="name" href="index.html">Jinesh Nanal</a>
+  <button id="menu" type="button" aria-expanded="false">Menu</button>
+  <div class="links">
+    <a href="index.html#experience">Work</a><a href="index.html#research">Research</a><a href="index.html#projects">Projects</a><a href="index.html#about">About</a><a href="index.html#contact">Contact</a><a href="cv.html">CV</a>
+    <button id="lights" type="button">Dark</button>
+  </div>
 </nav>
 
 <div class="container">

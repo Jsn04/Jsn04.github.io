@@ -1,0 +1,35 @@
+/* Shared by every page: colours, type, buttons, top bar. */
+:root {
+  color-scheme: light;
+  --bg: #fcfcfa; --panel: #f1f3ec; --fg: #1b211c; --soft: #59625a; --line: #1b211c1c;
+  --green: #2f4a37; --on-green: #f4f6f1; --bar: #6f8a75; --sage: #e0e6d7; --sand: #ece8da; --track: #2f4a37;
+  --sans: "Instrument Sans", system-ui, -apple-system, sans-serif; --gut: max(5vw, 20px, calc((100vw - 1200px) / 2));
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111412; --panel: #191e1a; --fg: #e9ece7; --soft: #a3aba3; --line: #ffffff1c;
+  --green: #2f4a37; --on-green: #f0f3ee; --bar: #86a18b; --sage: #1e2a21; --sand: #24231c; --track: #22362a;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; background: var(--bg); scroll-padding-top: 40px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 17px; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+:focus-visible { outline: 2px solid var(--bar); outline-offset: 3px; border-radius: 4px; }
+
+.btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; font: 500 16px/1.2 var(--sans); text-decoration: none; background: var(--green); color: var(--on-green); border: 1px solid var(--green); border-radius: 8px; transition: background .2s, border-color .2s; }
+.btn:hover { background: #3d5e47; border-color: #3d5e47; }
+.btn.line { background: transparent; color: var(--fg); border-color: color-mix(in srgb, var(--fg) 24%, transparent); }
+.btn.line:hover { border-color: var(--fg); }
+
+nav.top { position: sticky; top: 0; z-index: 50; display: flex; justify-content: space-between; align-items: center; height: 64px; margin: 0; padding: 0 var(--gut); background: var(--bg); border: 0; }
+.top .name { font: 600 18px/1 var(--sans); letter-spacing: -.01em; color: var(--fg); text-decoration: none; padding: 13px 0; }
+.top .links { display: flex; align-items: center; margin-right: -13px; }
+.top .links a, .top button { font: 500 16px/1 var(--sans); color: var(--soft); text-decoration: none; padding: 14px 13px; background: none; border: 0; cursor: pointer; transition: color .2s; }
+.top .links a:hover, .top .links a[aria-current], .top button:hover { color: var(--fg); }
+#menu { display: none; }
+@media (max-width: 760px) {
+  #menu { display: block; margin-right: -13px; }
+  .top .links { display: none; position: absolute; top: 60px; right: var(--gut); margin: 0; flex-direction: column; align-items: stretch; min-width: 190px; padding: 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 16px 40px -16px #0005; }
+  .top.open .links { display: flex; }
+  .top .links button { text-align: left; }
+}

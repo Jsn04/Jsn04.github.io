@@ -6,8 +6,7 @@
 <title>Driver Drowsiness Detection</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@300..800&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=DM+Mono:wght@400;500&family=Caveat:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
 <script>(function(){var t=localStorage.getItem('theme');if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
 <style>
   :root {
@@ -126,13 +125,18 @@
     .protocol-step { grid-template-columns: 36px 1fr; }
   }
 </style>
+<link rel="stylesheet" href="assets/base.css">
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
 
-<nav>
-  <a class="nav-brand" href="index.html">jinesh.nanal</a>
-  <a class="nav-back" href="/">Back to portfolio</a>
+<nav class="top" aria-label="Main">
+  <a class="name" href="index.html">Jinesh Nanal</a>
+  <button id="menu" type="button" aria-expanded="false">Menu</button>
+  <div class="links">
+    <a href="index.html#experience">Work</a><a href="index.html#research">Research</a><a href="index.html#projects">Projects</a><a href="index.html#about">About</a><a href="index.html#contact">Contact</a><a href="cv.html">CV</a>
+    <button id="lights" type="button">Dark</button>
+  </div>
 </nav>
 
 <div class="container">
@@ -140,7 +144,7 @@
   <!-- HERO -->
   <div class="hero">
     <p class="hero-eyebrow">Research · Computer Vision · MAI-2026</p>
-    <h1 class="hero-title">Subject-Disjoint Cross-Dataset Evaluation of CNN and CNN-LSTM Models for Visual Driver Drowsiness Detection</h1>
+    <h1 class="hero-title">Subject-Disjoint Cross&#8209;Dataset Evaluation of CNN and CNN-LSTM Models for Visual Driver Drowsiness Detection</h1>
     <div class="hero-rule"></div>
     <p class="hero-desc">Most drowsiness detection benchmarks evaluate on the same subjects the model trained on. This paper builds a three-protocol evaluation framework that tightens generalization conditions step by step, culminating in a subject-disjoint cross-dataset setup where the model is tested on six drivers it has never seen, on a benchmark it was never trained on. The result: a 59.77 percentage point domain-shift gap that standard protocols simply cannot see.</p>
     <div class="chip-row">
