@@ -45,9 +45,12 @@ window.Pixel = (() => {
     cup: ['gggggggg', 'g.gggg.g', 'g.gggg.g', '.gggggg.', '..gggg..', '...gg...', '...gg...', '.kkkkkk.'],
     chip: ['..n.n.n..', '.ddddddd.', 'nd.....dn', '.d.ooo.d.', 'nd.ooo.dn', '.d.ooo.d.', 'nd.....dn', '.ddddddd.', '..n.n.n..'],
     beat: ['.........', '.rrr.rrr.', 'rrrrrrrrr', 'rrrwrrrrr', 'wwwwrwwww', '.rrrwrrr.', '..rrrrr..', '...rrr...', '....r....'],
+    skate: ['..ddddd......', '..ddddd......', '..bbbbb......', '..ddddd......', '..dddddd.....', '..bbbbbbbd...', '..dddddddddd.', '..ddddddddddd', '..kkkkkkkkkk.', '.oo.oo.oo.oo.', '.oo.oo.oo.oo.'],
+    cone: ['....o....', '....o....', '...ooo...', '...www...', '..ooooo..', '..ooooo..', '..wwwww..', '.ooooooo.', 'ooooooooo'],
+    star: ['....g....', '....g....', '...ggg...', 'ggggggggg', '.ggggggg.', '..ggggg..', '..ggggg..', '.ggg.ggg.', '.g.....g.'],
     lens: ['..dddd...', '.dppppd..', 'dppwpppd.', 'dpwppppd.', 'dppppppd.', '.dppppd..', '..ddddoo.', '.......oo', '........o'],
   };
-  const art = (g, name, x, y, P) => ART[name].forEach((row, j) => [...row].forEach((c, i) => { if (c === '.') return; g.fillStyle = { r: P.red, g: P.gold, k: P.k, w: P.w, d: P.s, n: P.line, o: P.o, p: P.pale }[c]; g.fillRect(x + i, y + j, 1, 1); }));
+  const art = (g, name, x, y, P) => ART[name].forEach((row, j) => [...row].forEach((c, i) => { if (c === '.') return; g.fillStyle = { r: P.red, g: P.gold, k: P.k, w: P.w, d: P.s, n: P.line, o: P.o, p: P.pale, b: P.b }[c]; g.fillRect(x + i, y + j, 1, 1); }));
 
   // ---------- scenes: 56 blocks wide, 32 high. Without the skater the props just wait there.
   const W = 56, H = 32, frac = x => x - Math.floor(x), noise = i => frac(Math.sin(i * 127.1) * 43758.5);

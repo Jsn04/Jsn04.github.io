@@ -5,11 +5,11 @@
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = t => t * t * (3 - 2 * t);
 
   // ---------- track ----------
-  const canvas = $('#track'), hero = $('.hero'), text = $('.intro > div'), scene = window.Track && Track(canvas);
-  if (!scene) { canvas.remove(); hero.style.height = '100vh'; root.classList.remove('boot'); }
+  const canvas = $('#track'), hero = $('.hero'), scene = window.Track && Track(canvas), frame = $('.frame'), cue = $('.cue');
+  if (!scene) { canvas.remove(); if (innerWidth > 900) hero.style.height = '100vh'; root.classList.add('flat'); root.classList.remove('boot'); }
   else {
     // scroll progress: metres along the lap, metres out, height, how far ahead we look, at what height
-    const KEYS = [[0, -6.5, 4.5, 11, 13, 0], [.3, -2, 4.3, 7, 14, .1], [.62, 14, 3.6, 2.4, 15, .7], [1, 40, 3.2, 1.7, 14, .9]];
+    const KEYS = [[0, 12, 4.5, 3.4, 14, .9], [.3, 19, 4.4, 2.9, 14, .85], [.62, 32, 3.8, 2.2, 15, .8], [1, 52, 3.2, 1.7, 14, .9]];
     const at = p => {
       let i = 0; while (i < KEYS.length - 2 && p > KEYS[i + 1][0]) i++;
       const a = KEYS[i], b = KEYS[i + 1], z = KEYS[i - 1] || a, y = KEYS[i + 2] || b, d = b[0] - a[0], t = clamp((p - a[0]) / d), t2 = t * t, t3 = t2 * t;
@@ -23,7 +23,7 @@
     window.lap = true; try { sessionStorage.setItem('lap', '1'); } catch {}
     const mix = (a, b, t) => a + (b - a) * t, mix3 = (a, b, t) => a.map((v, i) => mix(v, b[i], t)), io = t => t < .5 ? 4 * t * t * t : 1 - (2 - 2 * t) ** 3 / 2;
     const END = boot ? 2.75 : 1.3;
-    let T = still ? 9 : boot ? -.15 : 0, rate = 1, shown = -1, flown = !boot, landed = !boot, queued = false, last = 0, vh = 1, pass = -1, trail = 1, px = 0, py = 0, mx = 0, my = 0;
+    let box, clipped = '', T = still ? 9 : boot ? -.15 : 0, rate = 1, shown = -1, flown = !boot, landed = !boot, queued = false, last = 0, vh = 1, pass = -1, trail = 1, px = 0, py = 0, mx = 0, my = 0;
     const land = () => { if (landed) return; landed = true; root.classList.remove('boot'); $('h1').classList.add('in'); };
     // the last symbol is the wheel; it rolls from the middle of the oval up to the name
     const fly = () => {
@@ -32,7 +32,7 @@
       wheel.animate([{ transform: `translate(${x}px,${y}px) scale(${big * .3}) rotate(-120deg)`, opacity: 0, easing: 'cubic-bezier(.3,1.4,.5,1)' }, { transform: `translate(${x}px,${y}px) scale(${big}) rotate(0deg)`, opacity: 1, offset: .24, easing: 'cubic-bezier(.6,0,.2,1)' }, { transform: 'none', opacity: 1 }].map((k, i) => i === 2 ? { ...k, transform: 'translate(0,0) scale(1) rotate(-720deg)' } : k), { duration: 1250 });
     };
     scene.night = dark();
-    const full = scene.scale, pace = Pace(3, () => { if (scene.scale <= .5) return false; scene.scale -= .25; scene.resize(); return true; }, () => { scene.scale = full; scene.resize(); });
+    const full = scene.scale, pace = Pace(3, () => { if (scene.scale <= .75) return false; scene.scale -= .25; scene.resize(); return true; }, () => { scene.scale = full; scene.resize(); });
     const ask = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
     function draw(ms) {
       queued = false;
@@ -43,33 +43,37 @@
       if (T < END) T += clamp(gap / 1000, .001, .1) * rate;
       if (boot && !landed) {
         const n = clamp(Math.floor(T / .26), 0, marks.length - 1); if (!flown && n !== shown) { if (shown >= 0) marks[shown].classList.replace('on', 'off'); marks[n].classList.add('on'); shown = n; }
-        if (T > 1.02) fly(); if (T > 1.95) land();
+        if (T > 1.02) fly(); if (T > 1.98) land();
       }
       mx += (px - mx) * (1 - Math.exp(-dt * 5)); my += (py - my) * (1 - Math.exp(-dt * 5)); if (Math.abs(px - mx) + Math.abs(py - my) < .003) { mx = px; my = py; }
       if (pass >= 0) { pass += dt / 1.7; if (pass >= 1) { pass = -1; trail = 0; if (scene.wipe > 0) { scene.word = scene.next; scene.wipe = 0; } } } else trail = Math.min(1, trail + dt * 2);
       const settling = T < END || pass >= 0 || trail < 1 || mx !== px || my !== py || Math.abs(dark() - scene.night) > .004;
       if (settling) pace(gap);
       scene.night += (dark() - scene.night) * (still ? 1 : 1 - Math.exp(-dt * 7)); if (Math.abs(dark() - scene.night) <= .004) scene.night = dark();
-      const p = still ? 0 : clamp(scrollY / (vh * (innerWidth > 900 ? 1.35 : 3.6))), [s, o, h, ahead, lh] = at(p), low = clamp((11 - h) / 9);
-      const asp = canvas.clientWidth / canvas.clientHeight, side = innerWidth > 900 ? 1 - ease(clamp(p / .6)) : 0;
+      const p = still ? 0 : clamp(scrollY / (vh * (innerWidth > 900 ? 1.35 : 3.6))), [s, o, h0, ahead, lh0] = at(p);
+      // the frame, how far it has opened, and a lens and height that suit its shape
+      const cw = canvas.clientWidth, ch = canvas.clientHeight, asp = cw / ch, open = still || innerWidth <= 900 ? 0 : ease(clamp(scrollY / (box.t * 1.12))), shut = boot ? ease(clamp((T - 1.1) / .95)) : 1, inn = shut * (1 - open);
+      const cut = [box.t * inn, (cw - box.l - box.w) * inn, Math.max(0, ch - box.t - box.h) * inn, box.l * inn], lens = clamp(box.w * .5, 440, 760), h = mix(h0, clamp(9 * .64 * box.h / (clamp(1.4 - .25 * box.w / box.h, .8, 1.2) * box.w), 2.6, 7), 1 - open), lh = mix(lh0, h - 1.96 * box.h / lens, 1 - open);
+      const clip = `inset(${cut.map(v => v.toFixed(1) + 'px').join(' ')} round ${(20 * Math.min(1, inn * 3)).toFixed(1)}px)`; if (clip !== clipped) canvas.style.clipPath = clipped = clip; cue.style.opacity = scrollY > 0 ? 1 - clamp(scrollY / 140) : '';
       // from straight above the oval, down to the start line
-      const wide = asp > 1, fov = clamp(2 * Math.atan(.42 / asp), .92, 1.5), ty = Math.tan(fov / 2), H = wide ? Math.max(62 / (.62 * ty * asp), 27 / (.5 * ty)) : Math.max(27 / (.74 * ty * asp), 62 / (.7 * ty));
+      const wide = asp > 1, over = clamp(2 * Math.atan(.42 / asp), .92, 1.5), ty = Math.tan(over / 2), H = wide ? Math.max(62 / (.62 * ty * asp), 27 / (.5 * ty)) : Math.max(27 / (.74 * ty * asp), 62 / (.7 * ty));
       const k = still ? 1 : boot ? io(clamp((T - 1.05) / 1.7)) : mix(.6, 1, 1 - (1 - clamp(T / END)) ** 3), near = 1 - p;
       const kk = 1 - (1 - k) ** 2; // sideways first, so the track stays in view on the way down
-      const eye = scene.at(s, o + mx * .7 * near, h - my * .35 * near), aim = scene.at(s + ahead, o * .75 + 1.1 + mx * 1.5 * near, lh + scene.bank(s + ahead) * .3 - my * .5 * near);
-      let lead = s + 13 * low + 1.5, tr = trail;
-      if (pass >= 0) { lead = mix(-4, 118, pass * pass * (1.6 - .6 * pass)); if (scene.next !== scene.word) scene.wipe = clamp((lead - scene.mark.s) / scene.mark.len, 0, 1.05); }
+      const slim = 6.5 * clamp(2 - box.w / box.h) * near; // a narrow frame stands further back
+      const eye = scene.at(s - slim, o + mx * .7 * near, h - my * .35 * near), aim = scene.at(s + ahead, mix(4.5, o * .75 + 1.1, clamp(p * 2)) + mx * 1.5 * near, lh + scene.bank(s + ahead) * .3 - my * .5 * near);
+      const fov = 2 * Math.atan(mix(ty, ch / 2 / mix(lens, Math.max(lens, cw * .5), open), ease(k)));
+      let lead = s + 13 * clamp(p * 3) + 1.5, tr = trail;
+      if (pass >= 0) { lead = mix(8, 130, pass * pass * (1.6 - .6 * pass)); if (scene.next !== scene.word) scene.wipe = clamp((lead - scene.mark.s) / scene.mark.len, 0, 1.05); }
       if (boot && T < END) { lead = -99; tr = 0; if (T >= END - dt * 2) trail = 0; }
       scene.draw({
         eye: k < 1 ? [mix(0, eye[0], kk), H * (eye[1] / H) ** k, mix(.01, eye[2], kk)] : eye, aim: k < 1 ? mix3([0, 0, 0], aim, kk) : aim, up: k < 1 ? mix3(wide ? [-1, 0, 0] : [0, 0, -1], [0, 1, 0], k) : [0, 1, 0],
-        fov, lead, trail: tr, fog: k * k, draw: boot ? io(clamp(T / 1.2)) * .999 + (T > 1.2 ? .001 : 0) : 1, rise: boot ? ease(clamp((T - .95) / .6)) : 1, hide: (1 - ease(clamp((p - .3) / .3))) * k ** 6,
-        sx: side * .42 * k, sy: (innerWidth > 900 ? 0 : .34 * (1 - .5 * ease(p))) * k
+        fov, lead, trail: tr, fog: k * k, draw: boot ? io(clamp(T / 1.2)) * .999 + (T > 1.2 ? .001 : 0) : 1, rise: boot ? ease(clamp((T - .95) / .6)) : 1, cut, sun: Math.min(.4, .3 * box.w / lens),
+        sx: ((box.l + box.w / 2) / cw * 2 - 1) * inn, sy: (1 - (box.t + box.h / 2) / ch * 2) * inn
       });
       canvas.classList.add('on');
-      text.style.opacity = innerWidth > 900 && !still ? 1 - clamp((p - .18) / .2) : 1;
       if (settling) ask();
     }
-    const size = () => { vh = innerHeight; scene.resize(); ask(); };
+    const size = () => { vh = innerHeight; const r = frame.getBoundingClientRect(), a = hero.getBoundingClientRect(); box = { l: r.left - a.left, t: r.top - a.top, w: r.width, h: r.height }; scene.resize(); ask(); };
     addEventListener('scroll', ask, { passive: true }); addEventListener('resize', size); addEventListener('themechange', e => { if (e.detail === 'now') scene.night = dark(); ask(); }); document.addEventListener('visibilitychange', ask);
     canvas.addEventListener('webglcontextlost', () => canvas.classList.remove('on'));
     size();
@@ -77,14 +81,14 @@
     if (!still) setInterval(() => { if (T >= END && pass < 0 && scene.ready && !document.hidden && scrollY < vh * .3) { scene.next = (scene.word + 1) % scene.words; pass = 0; ask(); } }, 5200);
     if (!still && matchMedia('(hover: hover)').matches) { hero.addEventListener('pointermove', e => { px = e.clientX / innerWidth * 2 - 1; py = e.clientY / vh * 2 - 1; ask(); }, { passive: true }); hero.addEventListener('pointerleave', () => { px = py = 0; ask(); }); }
     if (boot) { setTimeout(() => { if (!document.hidden) land(); }, 6000); ['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach(t => addEventListener(t, () => { rate = 5; }, { once: true, passive: true })); }
-    const paint = () => { scene.letters(); ask(); };
+    const paint = () => { scene.letters(); size(); };
     Promise.race([document.fonts.load('700 100px "Instrument Sans"', 'Jinesh'), new Promise(r => setTimeout(r, 2000))]).then(paint, paint);
   }
 
   // ---------- headings roll up word by word ----------
   document.querySelectorAll('.up').forEach(h => {
-    const words = h.textContent.trim().split(/\s+/);
-    h.textContent = ''; words.forEach((t, n) => { const o = document.createElement('span'), i = document.createElement('span'); o.className = 'w'; i.style.setProperty('--n', n); i.textContent = t; o.append(i); h.append(o, ' '); });
+    const words = [...h.childNodes].flatMap(c => c.nodeType === 3 ? c.textContent.trim().split(/\s+/) : [c]);
+    h.textContent = ''; words.forEach((t, n) => { if (t.nodeType) return h.append(t); const o = document.createElement('span'), i = document.createElement('span'); o.className = 'w'; i.style.setProperty('--n', n); i.textContent = t; o.append(i); h.append(o, ' '); });
   });
 
   root.classList.remove('pre');

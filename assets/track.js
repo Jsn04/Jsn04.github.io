@@ -46,14 +46,14 @@
     strip(10.6, 0, 10.6, 1.15, 3, 0, 1);
     strip(10.6, 1.15, 11, 1.15, 5, 0, 1);
     strip(11, 1.15, 12.4, 1.7, 2, 0, 1);
-    strip(12.4, 1.7, 27, 10.2, 4, 0, 15);
-    strip(27, 0, 420, -4, 8, 0, 1, { n: 90 });
+    strip(12.4, 1.7, 24, 7.2, 4, 0, 11);
+    strip(21, -.05, 420, -4, 8, 0, 1); // starts under the stands, so no gap shows from above
   }
 
   // ---------- shaders ----------
   const COMMON = `
   uniform vec3 uEye; uniform float uN, uFog;
-  vec3 fogc(){ return mix(vec3(.988,.988,.980), vec3(.067,.078,.071), uN); }
+  vec3 fogc(){ return mix(vec3(.925,.935,.895), vec3(.105,.130,.113), uN); }
   vec3 fogged(vec3 c, vec3 w){ float d=distance(w,uEye); float f=1.-exp(-uFog*pow(d*mix(.0072,.0088,uN),1.7)); return mix(c,fogc(),clamp(f,0.,1.)); }`;
   const VS = `#version 300 es
   layout(location=0) in vec3 p; layout(location=1) in vec2 uv; layout(location=2) in float m;
@@ -61,32 +61,32 @@
   void main(){ w=p; q=uv; mat=m; if(m>1.5&&m<7.) w.y*=uUp; gl_Position=uVP*vec4(w,1.); }`;
   const FS = `#version 300 es
   precision highp float; in vec3 w; in vec2 q; flat in float mat; out vec4 o;
-  uniform float uLead, uHide, uUp, uDraw, uTrail;${COMMON}
+  uniform float uLead, uUp, uDraw, uTrail;${COMMON}
   const float LAP=${LAP.toFixed(4)};
   float ln(float x,float c,float wd){ float f=max(fwidth(x),1e-4); return clamp((wd*.5-abs(x-c))/f+.5,0.,1.)*min(1.,wd/f); }
   float path(float s){ float k=6.28318*s/LAP; return 3.7+1.9*cos(2.*k+.9)+.55*sin(5.*k); }
   void main(){
-    float s=q.x,v=q.y; vec3 c, page=fogc();
-    vec3 surf=mix(vec3(.310,.408,.345),vec3(.165,.220,.184),uN), white=mix(vec3(.988,.988,.980),vec3(.82,.85,.82),uN);
-    vec3 stand=mix(vec3(.875,.892,.855),vec3(.098,.117,.103),uN);
+    float s=q.x,v=q.y; vec3 c, page=mix(vec3(.988,.988,.980),vec3(.067,.078,.071),uN);
+    vec3 grass=mix(vec3(.842,.880,.800),vec3(.112,.150,.122),uN);
+    vec3 surf=mix(vec3(.212,.345,.262),vec3(.176,.262,.208),uN), white=mix(vec3(.988,.988,.980),vec3(.82,.85,.82),uN);
+    vec3 stand=mix(vec3(.928,.916,.868),vec3(.140,.166,.146),uN);
     if(mat<.5){ // track surface
       c=surf*(1.+.05*step(3.,v)*(1.-step(6.,v)));
       c=mix(c,white,.9*max(ln(v,.28,.12),ln(v,8.72,.12)));
-      c=mix(c,white,.45*step(fract(s/4.),.5)*max(ln(v,3.,.07),ln(v,6.,.07)));
-      c=mix(c,white,.95*step(min(s,LAP-s),.3));
+      c=mix(c,white,.5*clamp((.25-abs(fract(s/4.)-.25))/max(fwidth(s/4.),1e-4)+.5,0.,1.)*max(ln(v,3.,.07),ln(v,6.,.07)));
+      c=mix(c,white,.95*ln(s,18.6,.5)); // start line
       float d=uLead-s, tail=smoothstep(0.,1.5,d)*(1.-smoothstep(50.,110.,d));
       c=mix(c,mix(vec3(.74,.82,.74),vec3(.55,.66,.56),uN),ln(v,path(s),.18)*tail*.9*uTrail);
       float head=uDraw*(LAP+6.); c=mix(c,vec3(.80,.87,.79),smoothstep(7.,0.,head-s)*step(uDraw,.999)); c=mix(page,c,clamp((head-s)*.8,0.,1.));
-    } else if(mat<1.5){ c=mix(page,surf,.35*ln(v,-.9,.07)*uUp); // infield is the page itself
+    } else if(mat<1.5){ float m=fract(s/14.); c=grass*(1.+.018*smoothstep(0.,.02,m)*(1.-smoothstep(.5,.52,m))); c=mix(c,white,.7*ln(v,-.9,.09)); c=mix(page,c,uUp); // infield, mown in bands
     } else if(mat<2.5){ c=mix(surf,stand,.62); // apron
-    } else if(mat<3.5){ c=mix(mix(vec3(.935,.945,.92),vec3(.20,.235,.21),uN),surf,step(v,.1)); // barrier
+    } else if(mat<3.5){ c=mix(mix(vec3(.935,.945,.92),vec3(.20,.235,.21),uN),surf,.8*clamp((.1-v)/max(fwidth(v),1e-4)+.5,0.,1.)); // barrier
     } else if(mat<4.5){ // stands: quiet steps
       float far=smoothstep(.15,.6,fwidth(v)); c=stand*(1.-.055*mix(step(.5,fract(v)),.5,far));
-      c=mix(c,mix(page,stand,.35),step(fract(s/(LAP/24.)),.03));
+      c=mix(c,mix(page,stand,.35),ln(fract(s/(LAP/24.)),.5,.03));
     } else if(mat<5.5){ c=mix(vec3(.90,.912,.882),vec3(.16,.188,.168),uN); // barrier top
-    } else { c=page; }
+    } else { c=mix(page,mix(grass,stand,.45),uUp); }
     if(mat>1.5&&mat<7.) c=mix(page,c,uUp);
-    c=mix(c,page,uHide*smoothstep(15.,3.,w.x)); // far side stays blank while there is text over it
     o=vec4(fogged(c,w),1.);
   }`;
   const DFS = `#version 300 es
@@ -96,10 +96,14 @@
   const SVS = `#version 300 es
   layout(location=0) in vec2 p; out vec2 n; void main(){ n=p; gl_Position=vec4(p,.9999,1.); }`;
   const SFS = `#version 300 es
-  precision highp float; in vec2 n; out vec4 o; uniform vec3 uF,uU,uRr; uniform vec2 uK; uniform float uN; uniform vec2 uS;
+  precision highp float; in vec2 n; out vec4 o; uniform vec3 uF,uU,uRr; uniform vec2 uK; uniform float uN,uX; uniform vec2 uS;
   void main(){ vec3 d=normalize(uF+uRr*(n.x-uS.x)*uK.x+uU*(n.y-uS.y)*uK.y); float t=clamp(d.y*1.7,0.,1.);
-    vec3 day=mix(vec3(.988,.988,.980),vec3(.930,.945,.925),t); vec3 ngt=mix(vec3(.067,.078,.071),vec3(.050,.059,.053),t);
-    o=vec4(mix(day,ngt,uN),1.); }`;
+    vec3 c=mix(mix(vec3(.984,.968,.925),vec3(.850,.898,.872),t),mix(vec3(.135,.166,.145),vec3(.066,.082,.073),t),uN);
+    float a=atan(d.x,-d.z), e=d.y, w=max(fwidth(e),1e-4); vec3 S=normalize(vec3(-uX,mix(.150,.170,uN),-1.)); float z=dot(S,uF);
+    if(z>.05){ float r=length((n-uS)*uK-vec2(dot(S,uRr),dot(S,uU))/z)-mix(.050,.036,uN); c=mix(c,mix(vec3(.952,.760,.545),vec3(.800,.850,.800),uN),clamp(.5-r/max(fwidth(r),1e-4),0.,1.)); } // a low sun, or the moon, always round
+    float far=.052+.020*sin(a*3.1+.6)+.010*sin(a*7.3+2.), low=.026+.012*sin(a*4.7+2.4)+.005*sin(a*11.);
+    c=mix(c,mix(vec3(.838,.880,.828),vec3(.108,.138,.118),uN),clamp((far-e)/w+.5,0.,1.)); c=mix(c,mix(vec3(.745,.812,.745),vec3(.085,.110,.094),uN),clamp((low-e)/w+.5,0.,1.));
+    o=vec4(c,1.); }`;
 
   // ---------- small matrix helpers ----------
   const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -107,10 +111,10 @@
   const norm = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
   const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
-  // painted lettering: each line is squeezed to the full width of the track
+  // painted lettering, stretched along the track so it reads right from the start line
   const MARKS = [
-    { s: 2.5, len: 15, o: [0.75, 8.25], lines: ['Jinesh', 'Nanal'], more: [['Builds', 'with AI'], ['Skates', 'for India']] },
-    { s: 46, len: 9, o: [2, 7], lines: ['Team', 'India'] }
+    { s: 21.4, len: 5.2, o: [0.9, 8.1], lines: ['Jinesh Nanal'], more: [['Builds with AI'], ['Skates for India']] },
+    { s: 50, len: 9, o: [2, 7], lines: ['Team', 'India'] }
   ];
 
   window.Track = function (canvas) {
@@ -161,9 +165,9 @@
 
     let cw = 0, ch = 0;
     api.scale = 1;
-    api.resize = () => { cw = canvas.clientWidth; ch = canvas.clientHeight; const d = Math.min(window.devicePixelRatio || 1, Math.sqrt(2e6 / Math.max(1, cw * ch))) * api.scale; canvas.width = Math.round(cw * d); canvas.height = Math.round(ch * d); gl.viewport(0, 0, canvas.width, canvas.height); };
+    api.resize = () => { cw = canvas.clientWidth; ch = canvas.clientHeight; const d = Math.min(window.devicePixelRatio || 1, Math.sqrt(3.4e6 / Math.max(1, cw * ch))) * api.scale; canvas.width = Math.round(cw * d); canvas.height = Math.round(ch * d); gl.viewport(0, 0, canvas.width, canvas.height); };
 
-    // cam: {eye, aim, up, fov, lead, trail, hide, fog, draw, rise, sx, sy}; sx/sy slide the picture sideways/up, clear of the text
+    // cam: {eye, aim, up, fov, lead, trail, fog, draw, rise, sx, sy, cut, sun}; sx/sy slide the picture into the frame, cut is the frame itself (insets in px)
     api.at = at;
     api.draw = function (cam) {
       if (!cw) api.resize();
@@ -174,11 +178,12 @@
       const A = 1 / tx, B = 1 / ty, C = (far + near) / (near - far), D = 2 * far * near / (near - far), VP = new Float32Array(16);
       for (let i = 0; i < 4; i++) { const k = i * 4; VP[k] = A * V[k]; VP[k + 1] = B * V[k + 1]; VP[k + 2] = C * V[k + 2] + D * V[k + 3]; VP[k + 3] = -V[k + 2]; VP[k] += cam.sx * VP[k + 3]; VP[k + 1] += cam.sy * VP[k + 3]; }
 
+      const z = canvas.width / cw, [ct, cr, cb, cl] = cam.cut; gl.enable(gl.SCISSOR_TEST); gl.scissor(Math.floor(cl * z), Math.floor(cb * z), Math.ceil((cw - cl - cr) * z) + 1, Math.ceil((ch - ct - cb) * z) + 1); // no work outside the frame
       gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.useProgram(world.p); gl.uniformMatrix4fv(world.u.uVP, false, VP); gl.uniform3fv(world.u.uEye, eye);
-      gl.uniform1f(world.u.uN, api.night); gl.uniform1f(world.u.uLead, cam.lead); gl.uniform1f(world.u.uHide, cam.hide); gl.uniform1f(world.u.uFog, cam.fog); gl.uniform1f(world.u.uUp, cam.rise); gl.uniform1f(world.u.uDraw, cam.draw); gl.uniform1f(world.u.uTrail, cam.trail);
+      gl.uniform1f(world.u.uN, api.night); gl.uniform1f(world.u.uLead, cam.lead); gl.uniform1f(world.u.uFog, cam.fog); gl.uniform1f(world.u.uUp, cam.rise); gl.uniform1f(world.u.uDraw, cam.draw); gl.uniform1f(world.u.uTrail, cam.trail);
       gl.bindVertexArray(ground.vao); gl.drawArrays(gl.TRIANGLES, 0, ground.n);
-      gl.useProgram(sky.p); gl.uniform3fv(sky.u.uF, f); gl.uniform3fv(sky.u.uU, u); gl.uniform3fv(sky.u.uRr, r); gl.uniform2f(sky.u.uK, tx, ty); gl.uniform1f(sky.u.uN, api.night); gl.uniform2f(sky.u.uS, cam.sx, cam.sy);
+      gl.useProgram(sky.p); gl.uniform3fv(sky.u.uF, f); gl.uniform3fv(sky.u.uU, u); gl.uniform3fv(sky.u.uRr, r); gl.uniform2f(sky.u.uK, tx, ty); gl.uniform1f(sky.u.uN, api.night); gl.uniform2f(sky.u.uS, cam.sx, cam.sy); gl.uniform1f(sky.u.uX, cam.sun);
       gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLES, 0, 3);
       if (!api.ready) return;
       gl.useProgram(paint.p); gl.uniformMatrix4fv(paint.u.uVP, false, VP); gl.uniform3fv(paint.u.uEye, eye); gl.uniform1f(paint.u.uN, api.night); gl.uniform1i(paint.u.uTex, 0); gl.uniform1f(paint.u.uFog, cam.fog); gl.uniform1f(paint.u.uInk, Math.min(1, Math.max(0, cam.draw * 9 - .9)));
