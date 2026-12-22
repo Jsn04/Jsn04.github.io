@@ -28,7 +28,7 @@
     <div class="view"><canvas id="track" aria-hidden="true"></canvas></div>
     <div class="intro">
       <div>
-        <h1>Applied AI engineer and Team India inline skater</h1>
+        <h1 class="up">Applied AI engineer and Team India inline skater</h1>
         <p>I work on LLM infrastructure at Gruve AI, run AthleteIQ for sports academies across India, and research how models hold up on new data. Previously at NVIDIA.</p>
         <p class="acts"><a class="btn" href="#contact">Get in touch</a><a class="btn line" href="cv.html">View CV</a></p>
       </div>
@@ -37,16 +37,20 @@
 
   <div class="page">
   <section id="athleteiq" class="aiq">
-    <div class="split rv">
-      <h2>AthleteIQ</h2>
-      <div>
+    <div class="split">
+      <h2 class="up">AthleteIQ</h2>
+      <div class="rv">
         <p class="lead">Injury-risk monitoring for grassroots sports academies. Coaches get a readiness score for every athlete, every session, with no wearables.</p>
         <p>I designed, built and run all of it. It compares each athlete's workload with their own baseline, and flags when a coach's view of a session and the athlete's report don't agree.</p>
         <p class="acts"><a class="btn" href="athleteiq.html">See how it works</a><a class="btn line" href="https://athleteiqhq.com" target="_blank" rel="noopener">Live app</a><a class="btn line" href="https://github.com/Jsn04/AthleteIQ" target="_blank" rel="noopener">GitHub</a></p>
       </div>
     </div>
-    <div class="stage"><video id="clip" width="1200" height="750" poster="athleteiq/clip-poster.webp" data-src="athleteiq/clip.mp4" muted loop playsinline preload="none" aria-label="Screen recording: an athlete fills in the daily check-in, then sees a readiness score, injury risk and weekly trend"></video></div>
-    <dl class="lanes">
+    <div class="stage bank sage">
+      <video id="clip" class="main" data-depth=".05" width="1200" height="750" poster="athleteiq/clip-poster.webp" data-src="athleteiq/clip.mp4" muted loop playsinline preload="none" aria-label="Screen recording: an athlete fills in the daily check-in, then sees a readiness score, injury risk and weekly trend"></video>
+      <img class="side" data-depth=".22" src="assets/shots/aiq-baseline.webp" width="800" height="243" loading="lazy" decoding="async" alt="" style="--x:2.5%;--y:30%;--w:22%">
+      <img class="side" data-depth=".34" src="assets/shots/aiq-ready.webp" width="646" height="288" loading="lazy" decoding="async" alt="" style="--x:74%;--y:56%;--w:22%">
+    </div>
+    <dl class="lanes bank deep">
       <div><dd id="m-athletes">611</dd><dt>registered athletes</dt></div>
       <div><dd id="m-academies">25</dd><dt>academies</dt></div>
       <div><dd id="m-checkins">2,984</dd><dt>athlete check-ins</dt></div>
@@ -56,7 +60,7 @@
   </section>
 
   <section id="experience">
-    <h2 class="rv">Work</h2>
+    <h2 class="up">Work</h2>
     <div class="lap">
       <div class="lane" aria-hidden="true"><div class="run"><i></i></div></div>
       <ol>
@@ -69,15 +73,15 @@
   </section>
 
   <section id="research">
-    <h2 class="rv">Research</h2>
-    <article class="gap rv">
-      <div class="gap-text">
+    <h2 class="up">Research</h2>
+    <article class="gap bank sand">
+      <div class="gap-text rv">
         <h3>Subject-Disjoint Cross-Dataset Evaluation of CNN and CNN-LSTM Models for Visual Driver Drowsiness Detection</h3>
         <p class="when">Presented at MAI-2026, Springer LNEE, Sep 2026. First author.</p>
         <p>Most models are graded on faces they already know. Testing across datasets and people exposed a 59.77 point gap that standard benchmarks hide.</p>
         <p class="acts"><a class="btn" href="drowsiness.html">Case study</a><a class="btn line" href="https://www.researchgate.net/publication/413662371_Subject-Disjoint_Cross-Dataset_Evaluation_of_CNN_and_CNN-LSTM_Models_for_Visual_Driver_Drowsiness_Detection" target="_blank" rel="noopener">Full text</a><a class="btn line" href="https://github.com/Jsn04/Dl_project" target="_blank" rel="noopener">Code</a></p>
       </div>
-      <div class="test" id="test">
+      <div class="test rv" id="test">
         <p class="ask">Out of 100 eye images, how many does the CNN get right?</p>
         <div class="dots" aria-hidden="true"></div>
         <div class="score"><b>36.73%</b><p>on six people from a new dataset</p></div>
@@ -113,12 +117,38 @@
   </section>
 
   <section id="projects">
-    <h2 class="rv">Projects</h2>
+    <h2 class="up">Projects</h2>
     <div class="works">
-      <a class="rv wide sage" href="skillmatch.html"><div><h3>SkillMatch</h3><p>A two-sided hiring marketplace that matches your own bench first, then the open market.</p><p class="kit">React, FastAPI, PostgreSQL, k-NN, Docker</p></div><span class="shot"><img src="projects/skillmatch.png" width="2000" height="1182" loading="lazy" decoding="async" alt="SkillMatch landing page"></span></a>
-      <a class="rv sand" href="smarthelmet.html"><div><h3>Smart Helmet</h3><p>Offline navigation for two-wheelers that keeps going when GPS dies.</p><p class="kit">MobileNetV3, dead reckoning, ESP32, BLE</p></div><span class="shot"><img src="projects/smarthelmet.png" width="1200" height="675" loading="lazy" decoding="async" alt="Road detection overlay beside a semantic segmentation of the same scene"></span></a>
-      <a class="rv sand" href="drowsiness.html"><div><h3>Drowsiness detection</h3><p>CNN and CNN-LSTM models tested on people they have never seen.</p><p class="kit">PyTorch, OpenCV, CNN-LSTM</p></div><span class="shot"><img src="projects/drowsiness.png" width="1191" height="775" loading="lazy" decoding="async" alt="Grid of eye images from the MRL dataset"></span></a>
-      <a class="rv wide sage" href="linguanova.html"><div><h3>LinguaNova</h3><p>Learn a language by roleplaying real situations with an AI. Built in 48 hours, third prize at the RenAIssance Hackathon.</p><p class="kit">Google Gemini, WorqHat, Python</p></div><span class="shot"><img src="projects/linguanova.png" width="1200" height="675" loading="lazy" decoding="async" alt="LinguaNova language learning app"></span></a>
+      <a class="work" href="skillmatch.html">
+        <div class="work-text"><h3 class="up">SkillMatch</h3><div class="rv"><p>A two-sided hiring marketplace that matches your own bench first, then the open market.</p><p class="kit">React, FastAPI, PostgreSQL, k-NN, Docker</p></div></div>
+        <div class="shot bank sage">
+          <img class="side" data-depth=".2" src="assets/shots/skillmatch-form.webp" width="480" height="516" loading="lazy" decoding="async" alt="" style="--x:4%;--y:32%;--w:22%">
+          <img class="main" data-depth=".05" src="assets/shots/skillmatch.webp" width="1500" height="887" loading="lazy" decoding="async" alt="SkillMatch landing page">
+          <img class="side" data-depth=".34" src="assets/shots/skillmatch-match.webp" width="900" height="199" loading="lazy" decoding="async" alt="" style="--x:62%;--y:62%;--w:35%">
+        </div>
+      </a>
+      <a class="work" href="smarthelmet.html">
+        <div class="work-text"><h3 class="up">Smart Helmet</h3><div class="rv"><p>Offline navigation for two-wheelers that keeps going when GPS dies.</p><p class="kit">MobileNetV3, dead reckoning, ESP32, BLE</p></div></div>
+        <div class="shot bank sand">
+          <img class="main" data-depth=".05" src="assets/shots/helmet.webp" width="1200" height="675" loading="lazy" decoding="async" alt="Road detection overlay beside a semantic segmentation of the same scene">
+          <img class="side" data-depth=".2" src="assets/shots/helmet-layers.webp" width="800" height="359" loading="lazy" decoding="async" alt="" style="--x:3%;--y:56%;--w:31%">
+          <img class="side" data-depth=".34" src="assets/shots/helmet-trace.webp" width="900" height="350" loading="lazy" decoding="async" alt="Position error after losing GPS: dead reckoning alone climbs to about 250 metres, the complete system stays below 75" style="--x:64%;--y:20%;--w:33%">
+        </div>
+      </a>
+      <a class="work" href="drowsiness.html">
+        <div class="work-text"><h3 class="up">Drowsiness detection</h3><div class="rv"><p>CNN and CNN-LSTM models tested on people they have never seen.</p><p class="kit">PyTorch, OpenCV, CNN-LSTM</p></div></div>
+        <div class="shot bank deep">
+          <img class="main" data-depth=".05" src="assets/shots/eyes.webp" width="1191" height="775" loading="lazy" decoding="async" alt="Grid of eye images from the MRL dataset">
+          <img class="side" data-depth=".3" src="assets/shots/mai.webp" width="800" height="566" loading="lazy" decoding="async" alt="Certificate of participation from MAI-2026" style="--x:68%;--y:38%;--w:28%">
+        </div>
+      </a>
+      <a class="work" href="linguanova.html">
+        <div class="work-text"><h3 class="up">LinguaNova</h3><div class="rv"><p>Learn a language by roleplaying real situations with an AI. Built in 48 hours, third prize at the RenAIssance Hackathon.</p><p class="kit">Google Gemini, WorqHat, Python</p></div></div>
+        <div class="shot bank sage">
+          <img class="main" data-depth=".05" src="assets/shots/linguanova.webp" width="1200" height="675" loading="lazy" decoding="async" alt="LinguaNova language learning app">
+          <img class="side" data-depth=".3" src="assets/shots/linguanova-market.webp" width="368" height="251" loading="lazy" decoding="async" alt="" style="--x:4%;--y:44%;--w:25%">
+        </div>
+      </a>
     </div>
   </section>
 
@@ -126,18 +156,18 @@
     <div class="about">
       <div class="photo"><img src="jinesh.webp" width="896" height="1195" loading="lazy" decoding="async" alt="Jinesh Nanal holding the Shiv Chhatrapati Award and trophy in front of a statue of Chhatrapati Shivaji Maharaj"></div>
       <div class="bio">
-        <h2 class="rv">About</h2>
-        <p class="rv">I once tracked down a nasty bug where a verification model was failing because the lighting in the room kept changing. That was a fun one to fix.</p>
-        <p class="rv">I like that kind of problem: software that works on paper and falls over in the real world. My research is about it, and so is AthleteIQ.</p>
-        <p class="rv">The rest of the time I train and compete for Team India, which is honestly probably why I ended up building sports software in the first place.</p>
+        <h2 class="up">About</h2>
+        <p class="ink">I once tracked down a nasty bug where a verification model was failing because the lighting in the room kept changing. That was a fun one to fix.</p>
+        <p class="ink">I like that kind of problem: software that works on paper and falls over in the real world. My research is about it, and so is AthleteIQ.</p>
+        <p class="ink">The rest of the time I train and compete for Team India, which is honestly probably why I ended up building sports software in the first place.</p>
       </div>
     </div>
-    <div class="podium" id="recognition">
+    <div class="podium bank deep" id="recognition">
       <h3 class="rv">On the track</h3>
       <div class="big">
-        <p class="rv"><b>9×</b><span>national champion, inline skating gold</span></p>
-        <p class="rv"><b>Silver and bronze</b><span>World Games 2024</span></p>
-        <p class="rv"><b>6th / 7th</b><span>world ranking, inline skating</span></p>
+        <p class="rv"><b class="up">9×</b><span>national champion, inline skating gold</span></p>
+        <p class="rv"><b class="up">Silver and bronze</b><span>World Games 2024</span></p>
+        <p class="rv"><b class="up">6th / 7th</b><span>world ranking, inline skating</span></p>
       </div>
       <ul class="rv">
         <li><b>Shiv Chhatrapati Award</b><span>Maharashtra's highest sports honour</span></li>
@@ -147,7 +177,7 @@
         <li><b>Best Sportsperson 2023</b><span>MIT-WPU</span></li>
       </ul>
     </div>
-    <div class="off">
+    <div class="off bank sand">
       <h3 class="rv">Off the track</h3>
       <ul>
         <li class="rv"><b>Best Outgoing Student</b><span>MIT-WPU Computer Science, 2025</span></li>
@@ -164,7 +194,7 @@
 
   <section id="news">
     <div class="news">
-      <h2 class="rv">News</h2>
+      <h2 class="up">News</h2>
       <div>
       <ol>
         <li class="rv"><time>Sep 2026</time><p>Presented at MAI-2026, SVNIT Surat, on the subject-disjoint protocol and the 59.77 point gap it exposes.</p></li>
@@ -186,9 +216,9 @@
   </section>
 
   <section id="contact">
-    <svg class="bend" viewBox="0 0 900 620" fill="none" aria-hidden="true"><path pathLength="1" d="M900 40H560a270 270 0 0 0 0 540h340"/><path pathLength="1" d="M900 100H560a210 210 0 0 0 0 420h340"/><path pathLength="1" d="M900 160H560a150 150 0 0 0 0 300h340"/><path pathLength="1" d="M900 220H560a90 90 0 0 0 0 180h340"/></svg>
+    <svg class="bend" viewBox="0 0 900 620" fill="none" aria-hidden="true"><path pathLength="1" d="M900 40H560a270 270 0 0 0 0 540h340"/><path pathLength="1" d="M900 100H560a210 210 0 0 0 0 420h340"/><path pathLength="1" d="M900 160H560a150 150 0 0 0 0 300h340"/><path pathLength="1" d="M900 220H560a90 90 0 0 0 0 180h340"/><path class="streak" pathLength="1" d="M900 70H560a240 240 0 0 0 0 480h340"/><path class="streak" pathLength="1" d="M900 190H560a120 120 0 0 0 0 240h340"/></svg>
     <div>
-      <h2 class="rv">Get in touch</h2>
+      <h2 class="up">Get in touch</h2>
       <p class="rv">Open to research collaborations, engineering roles, and conversations about AI reliability or sports science.</p>
       <p class="mail rv"><a href="mailto:jineshnanal04@gmail.com">jineshnanal04@gmail.com</a></p>
       <p class="acts rv"><a class="btn line" href="https://www.linkedin.com/in/jinesh-nanal-60b76a254/" target="_blank" rel="noopener">LinkedIn</a><a class="btn line" href="https://github.com/Jsn04" target="_blank" rel="noopener">GitHub</a><a class="btn line" href="Jinesh_Nanal_CV.pdf" target="_blank" rel="noopener">CV as PDF</a></p>
@@ -199,6 +229,7 @@
 
 <script src="assets/site.js"></script>
 <script src="assets/track.js"></script>
+<script src="assets/bend.js"></script>
 <script src="assets/home.js"></script>
 </body>
 </html>

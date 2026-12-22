@@ -50,9 +50,15 @@
     Promise.race([document.fonts.load('700 100px "Instrument Sans"', 'Jinesh'), new Promise(r => setTimeout(r, 2000))]).then(paint, paint);
   }
 
+  // ---------- headings roll up word by word ----------
+  document.querySelectorAll('.up').forEach(h => {
+    const words = h.textContent.trim().split(/\s+/);
+    h.textContent = ''; words.forEach((t, n) => { const o = document.createElement('span'), i = document.createElement('span'); o.className = 'w'; i.style.setProperty('--n', n); i.textContent = t; o.append(i); h.append(o, ' '); });
+  });
+
   // ---------- things rise into place once ----------
   const seen = (els, opt, fn) => { const io = new IntersectionObserver(l => l.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); fn(e.target); } }), opt); els.forEach(e => io.observe(e)); };
-  const rv = [...document.querySelectorAll('.rv, .bend')];
+  const rv = [...document.querySelectorAll('.rv, .up, svg.bend')];
   rv.forEach(e => { const kin = [...e.parentElement.children].filter(x => x.classList.contains('rv')); if (!e.closest('.lap, .news ol')) e.style.setProperty('--i', kin.indexOf(e) % 4); });
   seen(rv, { rootMargin: '0px 0px -4% 0px' }, e => e.classList.add('in'));
 
@@ -64,6 +70,21 @@
   };
   const whole = n => Math.round(n).toLocaleString('en-IN');
   seen([$('.lanes')], { threshold: .5 }, el => el.querySelectorAll('dd').forEach(d => { d.up = true; roll(d, 0, parseInt(d.textContent.replace(/\D/g, '')), whole, 1300); }));
+
+  // the bio darkens word by word as it passes the middle of the window
+  const ink = [...document.querySelectorAll('.ink')].flatMap(p => { const t = p.textContent.trim().split(/\s+/); p.textContent = ''; return t.map(x => { const s = document.createElement('span'); s.textContent = x; p.append(s, ' '); return s; }); }), bio = $('.bio');
+  if (!still) { let lit = -1; const read = () => { const r = bio.getBoundingClientRect(); if (r.top > innerHeight * 1.2 || r.bottom < -200) return; const n = Math.round(clamp((innerHeight * .86 - r.top) / (r.height + innerHeight * .12)) * ink.length); if (n !== lit) { lit = n; ink.forEach((s, i) => s.classList.toggle('dim', i >= n)); } }; ink.forEach(s => s.classList.add('dim')); addEventListener('scroll', read, { passive: true }); read(); }
+
+  // lights keep circling the last bend while it is on screen
+  if (!still) new IntersectionObserver(l => $('svg.bend').classList.toggle('live', l[0].isIntersecting)).observe($('#contact'));
+
+  // a round "Open" label follows the mouse over project pictures
+  if (!still && matchMedia('(hover: hover)').matches) {
+    const cur = document.createElement('div'); cur.className = 'cur'; cur.setAttribute('aria-hidden', 'true'); cur.innerHTML = '<span>Open</span>'; document.body.append(cur);
+    let x = 0, y = 0, tx = 0, ty = 0, k = 0, to = 0, busy = false; const put = () => { cur.style.transform = `translate(${x}px,${y}px) scale(${k})`; }; put();
+    const go = () => { x += (tx - x) * .2; y += (ty - y) * .2; k += (to - k) * .2; if (Math.abs(to - k) < .004) k = to; put(); if (k > 0 || to > 0) requestAnimationFrame(go); else busy = false; };
+    document.querySelectorAll('.shot').forEach(s => { s.addEventListener('pointerenter', e => { tx = e.clientX; ty = e.clientY; if (!busy) { x = tx; y = ty; busy = true; requestAnimationFrame(go); } to = 1; }); s.addEventListener('pointermove', e => { tx = e.clientX; ty = e.clientY; }); s.addEventListener('pointerleave', () => { to = 0; }); });
+  }
 
   // the job level with the tip of the lane is highlighted
   const near = new IntersectionObserver(l => l.forEach(e => e.target.classList.toggle('now', e.isIntersecting)), { rootMargin: '-50% 0px -50% 0px' });
