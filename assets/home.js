@@ -1,11 +1,11 @@
-// The track in the opening screen, then small one-time movements in the sections below it.
+// The track in the opening screen and again at the finish, with small one-time movements in the sections between.
 (() => {
   const $ = q => document.querySelector(q), root = document.documentElement;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = t => t * t * (3 - 2 * t);
 
   // ---------- track ----------
-  const canvas = $('#track'), hero = $('.hero'), scene = window.Track && Track(canvas), frame = $('.frame'), cue = $('.cue');
+  const canvas = $('#track'), hero = $('.hero'), scene = window.Track && Track(canvas), frame = $('.frame'), cue = $('.cue'), last = $('#contact');
   if (!scene) { canvas.remove(); if (innerWidth > 900) hero.style.height = '100vh'; root.classList.add('flat'); root.classList.remove('boot'); }
   else {
     // scroll progress: metres along the lap, metres out, height, how far ahead we look, at what height
@@ -23,7 +23,7 @@
     window.lap = true; try { sessionStorage.setItem('lap', '1'); } catch {}
     const mix = (a, b, t) => a + (b - a) * t, mix3 = (a, b, t) => a.map((v, i) => mix(v, b[i], t)), io = t => t < .5 ? 4 * t * t * t : 1 - (2 - 2 * t) ** 3 / 2;
     const END = boot ? 2.75 : 1.3;
-    let sill = 0, T = still ? 9 : boot ? -.15 : 0, rate = 1, shown = -1, flown = !boot, landed = !boot, queued = false, last = 0, vh = 1, pass = -1, trail = 1, px = 0, py = 0, mx = 0, my = 0;
+    let sill = 0, ending = false, T = still ? 9 : boot ? -.15 : 0, rate = 1, shown = -1, flown = !boot, landed = !boot, queued = false, then = 0, vh = 1, pass = -1, trail = 1, px = 0, py = 0, mx = 0, my = 0;
     const land = () => { if (landed) return; landed = true; root.classList.remove('boot'); $('h1').classList.add('in'); };
     // the last symbol is the wheel; it rolls from the middle of the oval up to the name
     const fly = () => {
@@ -36,9 +36,12 @@
     const ask = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
     function draw(ms) {
       queued = false;
-      const gap = last ? ms - last : 0, dt = clamp(gap / 1000, .001, .05); last = ms;
+      const gap = then ? ms - then : 0, dt = clamp(gap / 1000, .001, .05); then = ms;
       if (document.hidden) return;
-      if (scrollY > hero.offsetHeight) { if (boot) { T = 9; flown = true; land(); } return; } // off screen: no work at all
+      const down = scrollY > hero.offsetHeight, left = last.getBoundingClientRect();
+      if (down && boot) { T = 9; flown = true; land(); }
+      if (down && left.top > vh * 1.3) return; // off screen: no work at all
+      if (down !== ending) { ending = down; (down ? end : view).prepend(canvas); size(); } // the same track serves both ends of the page
       if (scrollY > 8) rate = 5; // scrolling skips ahead
       if (T < END) T += clamp(gap / 1000, .001, .1) * rate;
       if (boot && !landed) {
@@ -48,8 +51,9 @@
       mx += (px - mx) * (1 - Math.exp(-dt * 5)); my += (py - my) * (1 - Math.exp(-dt * 5)); if (Math.abs(px - mx) + Math.abs(py - my) < .003) { mx = px; my = py; }
       if (pass >= 0) { pass += dt / 1.7; if (pass >= 1) { pass = -1; trail = 0; if (scene.wipe > 0) { scene.word = scene.next; scene.wipe = 0; } } } else trail = Math.min(1, trail + dt * 2);
       const settling = T < END || pass >= 0 || trail < 1 || mx !== px || my !== py || Math.abs(dark() - scene.night) > .004;
-      if (settling) pace(gap);
+      if (settling || runs) pace(gap);
       scene.night += (dark() - scene.night) * (still ? 1 : 1 - Math.exp(-dt * 7)); if (Math.abs(dark() - scene.night) <= .004) scene.night = dark();
+      if (ending) { if (finish(left, dt) || settling) ask(); return; }
       const p = still ? 0 : clamp(scrollY / (vh * (innerWidth > 900 ? 1.35 : 3.6))), [s, o, h0, ahead, lh0] = at(p);
       // the horizon sits just under the words; lens and height follow the room left below it
       const cw = canvas.clientWidth, ch = canvas.clientHeight, asp = cw / ch, open = still || innerWidth <= 900 ? 0 : ease(clamp(p * 2.2)), deep = ch - sill;
@@ -72,13 +76,42 @@
       canvas.classList.add('on');
       if (settling) ask();
     }
-    const size = () => { vh = innerHeight; sill = Math.max(frame.offsetTop + 86, canvas.clientHeight * .46); scene.resize(); ask(); };
+    // the ending: round the last bend while the section arrives, then up to the finish line
+    const view = $('.view'), end = $('.end'), hello = $('.hello'); last.classList.add('rink');
+    let runs = false, q = 0, him = null, foot = 9, glow = -20, ph = 0, look = '', dir = 1; const HOME = 20.8;
+    function finish(r, dt) {
+      const cw = canvas.clientWidth, ch = canvas.clientHeight, deep = ch - sill, from = vh * .5; q = still ? 1 : clamp((from - r.top) / (from + r.height - vh));
+      const e = 1 - (1 - q) ** 2, slim = clamp(1.7 - cw / deep) * 5, lens = clamp(cw * .42, 400, 820), s = mix(-34, -2.8, e) - slim, h = mix(8, clamp((deep - 78) * (13.4 + slim) / lens - 1.3, 1.2, 6.4), e); // low enough for the lettering to clear the panel
+      const eye = scene.at(s, mix(13, 7, e) + mx * .5, h - my * .25), aim = scene.at(s + mix(40, 22, e), 4.5 + mx, 0); aim[1] = eye[1]; // level, so the horizon stays put
+      if (runs) { foot += dt * clamp((HOME - foot) * 1.6 + 1.2, 0, 11); ph += dt * 9; if (foot >= HOME) { foot = HOME; runs = false; } }
+      // a streak of light runs ahead round the bend: to the line, or to where the skater steps on
+      const to = him && him.on ? foot : mix(-20, him && cw > 900 ? foot : 19, clamp(q * 1.15)); glow += (to - glow) * (still || runs ? 1 : 1 - Math.exp(-dt * 9)); if (Math.abs(to - glow) < .03) glow = to;
+      scene.draw({ eye, aim, up: [0, 1, 0], fov: 2 * Math.atan(ch / 2 / lens), lead: glow, trail: 1, fog: 1, draw: 1, rise: 1, sx: cw > 900 ? .3 : 0, sy: 1 - sill / ch * 2, end: true });
+      canvas.classList.add('on');
+      if (him && !him.on) { foot = 4; while (foot < 16 && scene.spot(foot, scene.path(foot))[1] > ch - 74) foot += .3; } // the first bit of track above the panel
+      if (him) stand();
+      return runs || glow !== to;
+    }
+    // the pixel skater leaves the panel, takes the straight and cheers past the line
+    const spot = () => scene.spot(foot, scene.path(foot));
+    function stand() {
+      const [x, y] = spot(), [x2] = scene.spot(foot + 1, scene.path(foot + 1)); if (runs && Math.abs(x2 - x) > 1) dir = x2 < x ? -1 : 1;
+      const f = runs ? Math.floor(ph) % 4 : Math.floor(performance.now() / 200) % 8, now = [runs, f, dir, dark()].join();
+      if (now !== look) { look = now; const g = him.c.getContext('2d'); g.clearRect(0, 0, 36, 36); Pixel.guy(g, 18, 33, dir, { k: runs ? 'skate' : 'cheer', f }, Pixel.PAL[dark() ? 'night' : 'day']); }
+      him.c.style.transform = `translate(${(x - 36).toFixed(1)}px,${(y - 66).toFixed(1)}px)`;
+    }
+    if (!still) {
+      him = { c: document.createElement('canvas'), on: false }; him.c.className = 'lapper'; him.c.width = him.c.height = 36; him.c.setAttribute('aria-hidden', 'true'); him.c.style.visibility = 'hidden'; end.append(him.c);
+      window.Lap = { near: () => ending && q > .9, pos: () => { const p = spot(), r = end.getBoundingClientRect(); return [p[0] + r.left, p[1] + r.top]; }, show: v => { him.on = v; him.c.style.visibility = v ? 'visible' : 'hidden'; runs = v; look = ''; ask(); } };
+      setInterval(() => { if (him.on && !runs && !document.hidden) stand(); }, 200);
+    }
+    const size = () => { vh = innerHeight; sill = ending ? Math.max(hello.offsetTop + hello.offsetHeight + (innerWidth > 900 ? 74 : 98), canvas.clientHeight * .5) : Math.max(frame.offsetTop + 86, canvas.clientHeight * .46); scene.resize(); ask(); };
     addEventListener('scroll', ask, { passive: true }); addEventListener('resize', size); addEventListener('themechange', e => { if (e.detail === 'now') scene.night = dark(); ask(); }); document.addEventListener('visibilitychange', ask);
     canvas.addEventListener('webglcontextlost', () => canvas.classList.remove('on'));
     size();
     // every few seconds a streak of light races by and repaints the words on the track
     if (!still) setInterval(() => { if (T >= END && pass < 0 && scene.ready && !document.hidden && scrollY < vh * .3) { scene.next = (scene.word + 1) % scene.words; pass = 0; ask(); } }, 5200);
-    if (!still && matchMedia('(hover: hover)').matches) { hero.addEventListener('pointermove', e => { px = e.clientX / innerWidth * 2 - 1; py = e.clientY / vh * 2 - 1; ask(); }, { passive: true }); hero.addEventListener('pointerleave', () => { px = py = 0; ask(); }); }
+    if (!still && matchMedia('(hover: hover)').matches) { [hero, last].forEach(el => { el.addEventListener('pointermove', e => { px = e.clientX / innerWidth * 2 - 1; py = e.clientY / vh * 2 - 1; ask(); }, { passive: true }); el.addEventListener('pointerleave', () => { px = py = 0; ask(); }); }); }
     if (boot) { setTimeout(() => { if (!document.hidden) land(); }, 6000); ['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach(t => addEventListener(t, () => { rate = 5; }, { once: true, passive: true })); }
     const paint = () => { scene.letters(); size(); };
     Promise.race([document.fonts.load('700 100px "Instrument Sans"', 'Jinesh'), new Promise(r => setTimeout(r, 2000))]).then(paint, paint);
@@ -114,21 +147,6 @@
   const dark2 = () => root.dataset.theme === 'dark';
   // pixel icons in the opening words
   document.querySelectorAll('.pill').forEach(p => { const c = document.createElement('canvas'); c.width = c.height = 9; c.className = 'ico'; c.setAttribute('aria-hidden', 'true'); const put = () => { const g = c.getContext('2d'); g.clearRect(0, 0, 9, 9); Pixel.art(g, p.dataset.icon, 0, 0, Pixel.PAL[dark2() ? 'night' : 'day']); }; put(); addEventListener('themechange', put); p.prepend(c); });
-
-  // lights keep circling the last bend while it is on screen
-  if (!still) {
-    const svg = $('svg.bend'), lane = svg.querySelectorAll('path')[1], home = $('#contact'), him = document.createElement('canvas'), g = him.getContext('2d'); let live = false, lap = 0, was = 0, ph = 0, key = '', spot = [0, 0];
-    window.Lap = { pos: () => spot, near: () => live && home.getBoundingClientRect().top < innerHeight * .6, show: v => { him.style.visibility = v ? 'visible' : 'hidden'; } };
-    him.className = 'lapper'; him.style.visibility = 'hidden'; him.width = him.height = 36; him.setAttribute('aria-hidden', 'true'); svg.after(him);
-    // the pixel skater takes the last bend too: smaller on the far straight, bigger on the near one
-    const skate = t => {
-      if (!live) return; const dt = clamp((t - was) / 1000, 0, .05); was = t; lap = (lap + dt / 5.2) % 1.12; ph += dt * 9;
-      const L = lane.getTotalLength(), a = lane.getPointAtLength(clamp(lap) * L), b = lane.getPointAtLength(clamp(lap + .012) * L), m = lane.getScreenCTM(), r = home.getBoundingClientRect(), p = a.matrixTransform(m); spot = [p.x, p.y]; const k = (a.y - 100) / 420, d = b.x < a.x - .5 ? -1 : 1, f = Math.floor(ph) % 4, pal = Pixel.PAL[dark2() ? 'deepNight' : 'deep'], bend = Math.abs(b.x - a.x) < 7;
-      const now = [f, d, bend, dark2()].join(); if (now !== key) { key = now; g.clearRect(0, 0, 36, 36); Pixel.guy(g, 18, 33, d, { k: bend ? 'tuck' : 'skate', f }, pal); }
-      him.style.width = '108px'; him.style.transform = `translate(${(p.x - r.left - 54).toFixed(1)}px,${(p.y - r.top - 99).toFixed(1)}px) scale(${(.85 + k * .6).toFixed(3)})`; requestAnimationFrame(skate);
-    };
-    new IntersectionObserver(l => { const v = l[0].isIntersecting; svg.classList.toggle('live', v); if (v && !live) { live = true; was = performance.now(); requestAnimationFrame(skate); } live = v; }).observe($('#contact'));
-  }
 
   // research cards tip towards the mouse
   if (!still && matchMedia('(hover: hover)').matches) document.querySelectorAll('.papers article').forEach(c => {

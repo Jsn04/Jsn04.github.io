@@ -121,13 +121,11 @@ section { padding: clamp(84px, 11vw, 150px) var(--gut) 0; } section > h2 { margi
 .news li { display: grid; grid-template-columns: 110px 1fr; gap: 18px; padding: 18px 0; border-top: 1px solid var(--line); } .news time { color: var(--soft); }
 .news summary { cursor: pointer; font-weight: 500; padding: 18px 0; border-top: 1px solid var(--line); }
 #contact { position: relative; overflow: hidden; background: var(--track); color: #f4f6f1; margin-top: clamp(84px, 11vw, 150px); padding-block: clamp(90px, 12vw, 170px); }
-#contact > div { position: relative; max-width: 760px; } #contact h2 { font-size: clamp(44px, 7vw, 100px); margin-bottom: 20px; } #contact p { font-size: 19px; max-width: 50ch; color: #cbd8cb; }
+.hello { position: relative; max-width: 760px; } #contact h2 { font-size: clamp(44px, 7vw, 100px); margin-bottom: 20px; } #contact p { font-size: 19px; max-width: 50ch; color: #cbd8cb; }
 #contact .mail { margin-top: 34px; } .mail a { font-weight: 600; font-size: clamp(22px, 2.7vw, 36px); letter-spacing: -.02em; color: #f4f6f1; text-decoration-thickness: 2px; text-decoration-color: #ffffff60; text-underline-offset: 8px; transition: text-decoration-color .2s; } .mail a:hover { text-decoration-color: #fff; }
 #contact .btn { color: #f4f6f1; border-color: #ffffff59; } #contact .btn:hover { border-color: #fff; }
 svg.bend { position: absolute; right: 0; top: 50%; height: 116%; translate: 22% -50%; } svg.bend > path { stroke: #ffffff30; stroke-width: 5; stroke-dasharray: 1; transition: stroke-dashoffset 2s cubic-bezier(.4, 0, .2, 1); } svg.bend > path:nth-child(2n) { transition-delay: .15s; }
 .js svg.bend:not(.in) > path { stroke-dashoffset: 1; }
-svg.bend > path.streak { stroke: #cfe0cf; stroke-width: 4; stroke-linecap: round; stroke-dasharray: .07 1.2; stroke-dashoffset: .07; transition: none; } .live .streak { animation: lap 5.5s linear infinite; } .live .streak + .streak { animation-duration: 3.8s; animation-delay: -1.4s; }
-@keyframes lap { from { stroke-dashoffset: .07; } to { stroke-dashoffset: -1; } }
 
 /* movement tied to scrolling runs in the browser's own compositor, no script involved */
 @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
@@ -163,5 +161,12 @@ svg.bend > path.streak { stroke: #cfe0cf; stroke-width: 4; stroke-linecap: round
 @media (max-width: 420px) { .pick button { font-size: 15px; } }
 @media (prefers-reduced-motion: reduce) { .hero { height: 100vh; } *, *::before, *::after { transition: none !important; } .cue::before { animation: none; } }
 @media (min-width: 901px) { .news h2 { margin-bottom: 170px; } .split h2 { align-self: start; } #recognition > h3 { padding-top: 62px; } }
-#contact .lapper { position: absolute; left: 0; top: 0; image-rendering: pixelated; pointer-events: none; transform-origin: 50% 92%; }
 @media (max-width: 900px) { #contact { padding-bottom: 172px; } } /* room for the panel and the skater on it */
+/* with the track: the page turns into an evening sky, and the last bend leads to the finish line under it */
+#contact.rink { overflow: visible; background: none; color: inherit; margin-top: clamp(30px, 4vw, 60px); padding: 0; height: 160vh; scroll-margin-top: calc(-60vh - 40px); }
+.rink .bend { display: none; } .rink .end { position: sticky; top: 0; height: 100vh; min-height: 560px; overflow: hidden; padding: calc(64px + clamp(18px, 5vh, 60px)) var(--gut) 0; } .rink #track { position: absolute; inset: 0; }
+#contact.rink h2 { font-size: clamp(44px, min(6vw, 10.5vh), 84px); margin-bottom: 14px; } #contact.rink p { color: var(--soft); } #contact.rink .mail { margin-top: clamp(14px, 2.6vh, 26px); } #contact.rink .acts { margin-top: clamp(16px, 2.8vh, 26px); }
+.rink .mail a { color: var(--fg); text-decoration-color: var(--bar); } .rink .mail a:hover { text-decoration-color: var(--fg); } #contact.rink .btn { color: var(--fg); border-color: var(--line); background: var(--bg); } #contact.rink .btn:hover { border-color: var(--fg); }
+.lapper { position: absolute; left: 0; top: 0; width: 72px; image-rendering: pixelated; pointer-events: none; }
+@media (max-width: 900px) { #contact.rink { height: auto; scroll-margin-top: -40px; } .rink .end { position: relative; height: auto; min-height: 100vh; min-height: 100svh; padding-bottom: clamp(250px, 42vh, 330px); } }
+@media (prefers-reduced-motion: reduce) { #contact.rink { height: auto; scroll-margin-top: -40px; } }

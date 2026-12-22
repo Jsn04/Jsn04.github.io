@@ -55,7 +55,7 @@
   const speak = (t, ms = 2600) => { say.textContent = t; talk = performance.now() + ms; say.classList.add('on'); wake(); };
   // little blocks kicked up by the wheels
   const puff = (X, Y, n, side = 0) => { for (let i = 0; i < n; i++) { const b = document.createElement('i'); b.className = 'puff'; const s = px * (Math.random() < .4 ? 2 : 1); b.style.cssText = `left:${X}px;top:${Y - s}px;width:${s}px;height:${s}px;background:${['#e0914a', 'var(--bar)', 'var(--sage)'][i % 3]}`; document.body.append(b); const a = (side ? side * -1 : Math.random() < .5 ? 1 : -1) * (14 + Math.random() * 34); b.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${a * .7}px,${-10 - Math.random() * 20}px)`, opacity: 1, offset: .45 }, { transform: `translate(${a}px,2px)`, opacity: 0 }], { duration: 380 + Math.random() * 260, easing: 'steps(9)' }).onfinish = () => b.remove(); } };
-  const bendSpot = { lap: true, c: {} }; // the contact section's bend, where home.js runs the laps
+  const bendSpot = { lap: true, c: {} }; // the track at the end of the page, where home.js takes him over the finish line
   const foot = p => { if (p.lap) return Lap.pos(); const r = p.c.getBoundingClientRect(), s = SCENES[p.name]; return [r.left + s.x * p.px, r.bottom - s.y * p.px, r]; };
   const floorAt = X => { const p = deck.querySelector('.pop:not([hidden])'), r = p && p.getBoundingClientRect(); return (r && r.height && X > r.left - 16 && X < r.right + 16 ? r.top : D.top) + 1; }; // the panel, or the row of choices open above it
   function goal() {
@@ -119,7 +119,7 @@
   addEventListener('resize', () => { size(); wake(); }); addEventListener('themechange', () => { showMini(); seen = ''; if (out && !at && !on) draw(performance.now(), 0); });
 
   // while following you, a word about whatever is in the middle of the window, once each
-  const LINES = { athleteiq: 'Real academies use this one.', experience: 'From Persistent to NVIDIA to Gruve.', research: 'Try the three buttons here.', projects: 'Click a panel to look inside.', about: "That's the Shiv Chhatrapati Award.", recognition: 'Nine national titles!', contact: 'Last bend. Say hello!' };
+  const LINES = { athleteiq: 'Real academies use this one.', experience: 'From Persistent to NVIDIA to Gruve.', research: 'Try the three buttons here.', projects: 'Click a panel to look inside.', about: "That's the Shiv Chhatrapati Award.", recognition: 'Nine national titles!', contact: 'Finish line. Say hello!' };
   let spot = ''; const talkOf = new IntersectionObserver(l => l.forEach(e => { if (!e.isIntersecting) { if (spot === e.target.id) spot = ''; return; } const id = spot = e.target.id; setTimeout(() => { if (spot === id && mode === 'follow' && LINES[id] && !talk) { speak(LINES[id]); LINES[id] = ''; } }, 500); }), { rootMargin: '-48% 0px -48% 0px' });
   Object.keys(LINES).forEach(id => { const s = document.getElementById(id); if (s) talkOf.observe(s); });
 
