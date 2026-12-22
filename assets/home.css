@@ -18,7 +18,7 @@ p { text-wrap: pretty; }
 .page { overflow-x: clip; position: relative; background: var(--bg); padding-top: 1px; }
 section { padding: clamp(84px, 11vw, 150px) var(--gut) 0; } section > h2 { margin-bottom: clamp(28px, 3.6vw, 48px); }
 .when, .role, .kit, .note { color: var(--soft); font-size: 16px; }
-.more a { color: var(--fg); font-weight: 500; text-underline-offset: 4px; text-decoration-color: var(--bar); }
+.more a { display: inline-block; padding: 4px 0; color: var(--fg); font-weight: 600; font-size: 19px; text-underline-offset: 4px; text-decoration-color: var(--bar); }
 
 /* things rise into place once, the first time they are seen */
 .js .rv { opacity: 0; transform: translateY(28px); transition: opacity .55s ease, transform .7s cubic-bezier(.2, .7, .2, 1); transition-delay: calc(var(--i, 0) * 80ms); }
