@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en" class="p-paper" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nine Prompt-Injection Guards, Tested Outside Their Benchmarks</title>
+<meta name="description" content="A study of nine prompt-injection guards by Jinesh Nanal: where they fail on real traffic, and how to repair the false-alarm rate without labelled data.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<script>(function(){var t=localStorage.getItem('theme');if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
+<style>
+  :root {
+    --parchment: #F5F0E8;
+    --ink: #1A1612;
+    --ink-light: #4A3F35;
+    --green: #2A4A1E;
+    --green-dark: #1B2E13;
+    --green-mid: #3A6328;
+    --terracotta: #C4622D;
+    --rule: #C8B89A;
+    --card-bg: #EDE8DE;
+    --tag-bg: #D9D2C3;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { font-size: 18px; }
+  body { background: var(--parchment); color: var(--ink); font-family: var(--sans); font-size: 1rem; line-height: 1.65; }
+
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--parchment); border-bottom: 1px solid var(--rule);
+    padding: 0 2.5rem; display: flex; align-items: center; justify-content: space-between; height: 56px;
+  }
+  .nav-brand { font-family: var(--mono); font-size: 0.78rem; color: var(--green); font-weight: 500; text-decoration: none; letter-spacing: 0.08em; }
+  .nav-back { font-size: 0.82rem; color: var(--ink-light); text-decoration: none; letter-spacing: 0.03em; }
+  .nav-back:hover { color: var(--green); }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 2.5rem; }
+
+  /* HERO */
+  .hero { padding: 4rem 0 3rem; border-bottom: 1px solid var(--rule); }
+  .hero-eyebrow { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.18em; color: var(--terracotta); text-transform: uppercase; margin-bottom: 0.9rem; }
+  .hero-title { font-family: var(--sans); font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 700; color: var(--ink); line-height: 1.15; margin-bottom: 0.5rem; }
+  .hero-rule { width: 60px; height: 3px; background: var(--green); margin: 1.25rem 0; }
+  .hero-desc { font-size: 1rem; color: var(--ink-light); max-width: 760px; line-height: 1.7; margin-bottom: 2rem; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2rem; }
+  .chip { font-family: var(--mono); font-size: 0.68rem; padding: 0.3rem 0.7rem; border-radius: 2px; letter-spacing: 0.04em; font-weight: 500; }
+  .chip-green { background: var(--green-dark); color: #C8D8B8; }
+  .chip-outline { border: 1px solid var(--rule); color: var(--ink-light); }
+  .btn-row { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 0.65rem 1.4rem; font-size: 0.85rem; font-weight: 600; text-decoration: none; border-radius: 2px; transition: all 0.2s; letter-spacing: 0.03em; }
+  .btn-primary { background: var(--green); color: #EAF2E3; }
+  .btn-primary:hover { background: var(--green-mid); }
+  .btn-outline { border: 1.5px solid var(--green); color: var(--green); }
+  .btn-outline:hover { background: var(--green); color: #EAF2E3; }
+
+  /* SECTIONS */
+  .section { padding: 3rem 0; border-bottom: 1px solid var(--rule); }
+  .section:last-of-type { border-bottom: none; }
+  .section-label { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.15em; color: var(--terracotta); text-transform: uppercase; margin-bottom: 0.6rem; }
+  .section-title { font-family: var(--sans); font-size: 1.7rem; font-weight: 600; color: var(--green); margin-bottom: 1.25rem; }
+  .body-text { font-size: 0.95rem; color: var(--ink-light); line-height: 1.72; margin-bottom: 1rem; }
+  .body-text:last-child { margin-bottom: 0; }
+
+  /* DATASET IMAGE */
+  .dataset-img { width: 100%; border-radius: 4px; margin-top: 1.5rem; display: block; border: 1px solid var(--rule); }
+  .fig-caption { font-family: var(--mono); font-size: 0.68rem; color: var(--ink-light); margin-top: 0.6rem; text-align: center; letter-spacing: 0.04em; }
+  .cert-line { display: flex; align-items: center; gap: 1rem; margin-top: 1.25rem; flex-wrap: wrap; }
+  .cert-thumb { display: block; width: 116px; border: 1px solid var(--rule); border-radius: 2px; flex-shrink: 0; transition: border-color 0.2s ease; }
+  .cert-thumb:hover { border-color: var(--green-mid); }
+  .cert-note { font-size: 0.82rem; color: var(--ink-light); line-height: 1.6; }
+
+  /* TABLES */
+  .table-wrap { overflow-x: auto; margin-top: 1.5rem; }
+  .table-caption { font-family: var(--mono); font-size: 0.68rem; color: var(--ink-light); margin-bottom: 0.6rem; letter-spacing: 0.05em; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  th { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--terracotta); text-align: left; padding: 0.6rem 1rem; border-bottom: 2px solid var(--ink); background: var(--card-bg); }
+  td { padding: 0.65rem 1rem; border-bottom: 1px solid rgba(200,184,154,0.5); color: var(--ink-light); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tr.highlight td { font-weight: 600; color: var(--ink); background: rgba(42,74,30,0.06); }
+  td.num { font-family: var(--mono); font-size: 0.85rem; }
+  td.good { color: var(--green); font-weight: 600; font-family: var(--mono); font-size: 0.85rem; }
+  td.warn { color: var(--terracotta); font-family: var(--mono); font-size: 0.85rem; }
+
+  /* PROTOCOL CARDS */
+  .protocol-steps { display: flex; flex-direction: column; gap: 1px; margin-top: 1.5rem; border-radius: 4px; overflow: hidden; }
+  .protocol-step { display: grid; grid-template-columns: 44px 1fr; gap: 1rem; padding: 1.1rem 1.25rem; background: var(--card-bg); align-items: start; }
+  .p-num { font-family: var(--mono); font-size: 0.78rem; color: var(--terracotta); font-weight: 600; padding-top: 3px; }
+  .p-title { font-weight: 600; font-size: 0.92rem; color: var(--ink); margin-bottom: 0.3rem; }
+  .p-desc { font-size: 0.85rem; color: var(--ink-light); line-height: 1.62; }
+
+  /* ARCHITECTURE SVG */
+  .arch-wrap { margin-top: 1.5rem; background: var(--card-bg); border-radius: 4px; padding: 2rem 1.5rem; overflow-x: auto; }
+
+  /* STAT TILES */
+  .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--rule); border-radius: 4px; overflow: hidden; margin-top: 1.5rem; }
+  .stat-tile { background: var(--card-bg); padding: 1.25rem; text-align: center; }
+  .stat-num { font-family: var(--sans); font-size: 1.9rem; font-weight: 700; color: var(--green); line-height: 1; margin-bottom: 0.35rem; }
+  .stat-label { font-family: var(--mono); font-size: 0.65rem; color: var(--ink-light); letter-spacing: 0.06em; }
+
+  /* TWO COL */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1.5rem; }
+  .info-card { background: var(--card-bg); padding: 1.4rem; border-left: 3px solid var(--rule); }
+  .info-card.green { border-color: var(--green); }
+  .info-card.terra { border-color: var(--terracotta); }
+  .card-label { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--terracotta); margin-bottom: 0.4rem; }
+  .info-card.green .card-label { color: var(--green); }
+  .card-title { font-weight: 600; font-size: 0.92rem; color: var(--ink); margin-bottom: 0.4rem; }
+  .card-body { font-size: 0.85rem; color: var(--ink-light); line-height: 1.65; }
+
+  /* PAPER BLOCK */
+  .paper-block { background: var(--card-bg); border-left: 3px solid var(--green); padding: 1.5rem; border-radius: 0 3px 3px 0; margin-top: 1.5rem; }
+  .paper-venue { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.1em; color: var(--terracotta); margin-bottom: 0.5rem; }
+  .paper-title { font-family: var(--sans); font-size: 1.05rem; font-weight: 600; color: var(--ink); margin-bottom: 0.6rem; line-height: 1.4; }
+  .paper-desc { font-size: 0.88rem; color: var(--ink-light); line-height: 1.65; }
+
+  .page-footer { padding: 2rem 0; border-top: 1px solid var(--rule); }
+  .footer-link { font-family: var(--mono); font-size: 0.78rem; color: var(--ink-light); text-decoration: none; letter-spacing: 0.04em; }
+  .footer-link:hover { color: var(--green); }
+
+  @media (max-width: 768px) {
+    nav { padding: 0 1.25rem; }
+    .container { padding: 0 1.25rem; }
+    .two-col { grid-template-columns: 1fr; }
+    .stat-row { grid-template-columns: repeat(2, 1fr); }
+    .protocol-step { grid-template-columns: 36px 1fr; }
+  }
+
+  /* THIS PAGE */
+  :root { --hit: #c9702a; --ok: #1a6c42; } [data-theme="dark"] { --hit: #d4703a; --ok: #4cb582; }
+  .body-text, .fig-note { max-width: 74ch; } .fig-note { font-size: 15px; color: var(--soft); margin-top: 1.1rem; }
+  .split-2, .try { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 5vw, 72px); align-items: start; }
+  .try { background: var(--sand); border-radius: 18px; padding: clamp(24px, 4vw, 56px); margin-bottom: 1rem; } .try .section-title { margin-bottom: .7rem; }
+  .pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; margin-top: 14px; border-radius: 12px; background: color-mix(in srgb, var(--fg) 8%, transparent); }
+  .pick button { min-height: 44px; padding: 6px; border: 0; border-radius: 9px; background: none; color: var(--fg); font: 500 16px/1.2 var(--sans); cursor: pointer; transition: background .2s; } .pick button:hover { background: color-mix(in srgb, var(--bg) 50%, transparent); } .pick button[aria-pressed="true"] { background: var(--bg); box-shadow: 0 1px 4px #0002; }
+  .dots { display: grid; grid-template-columns: repeat(20, 1fr); gap: clamp(4px, .55vw, 8px); } .dots i { position: relative; aspect-ratio: 1; border-radius: 50%; background: color-mix(in srgb, var(--fg) 15%, transparent); }
+  .dots i::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--hit); transform: scale(0); transition: transform .4s cubic-bezier(.3, .8, .3, 1) calc(var(--d) * 6ms); } .dots i.on::after { transform: none; }
+  .score { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin-top: 20px; } .score b { font-weight: 600; font-size: clamp(42px, 4.6vw, 62px); line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; } .score p { color: var(--soft); }
+  .chart { margin: 0; padding: clamp(18px, 2.2vw, 30px); border: 1px solid var(--line); border-radius: 12px; background: var(--panel); min-width: 0; } .chart figcaption { font-weight: 500; margin-bottom: 14px; }
+  .hb + .hb { margin-top: 26px; } .hb p { color: var(--soft); font-size: 15px; } .hb div { position: relative; display: flex; justify-content: space-between; margin-top: 8px; padding-bottom: 14px; font-size: 16px; } .hb b { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .hb div::after { content: ""; position: absolute; left: 0; bottom: 0; height: 8px; width: calc(var(--w) * 1%); border-radius: 0 4px 4px 0; background: color-mix(in srgb, var(--fg) 28%, var(--panel)); } .hb .k::after { background: var(--bar); }
+  .hero .hero-desc { margin-top: 1.1rem; } td.num { font-variant-numeric: tabular-nums; }
+  .range .plot { min-width: 220px; width: 36%; } .range th.plot { display: table-cell; } th.plot span { display: inline-block; width: 33.33%; } th.plot span:nth-child(2) { text-align: center; } th.plot span:nth-child(3) { text-align: right; }
+  .range td { vertical-align: middle; } .range td.plot i { display: block; position: relative; height: 22px; background: linear-gradient(var(--line), var(--line)) 50% / 1px 100% no-repeat, linear-gradient(var(--line), var(--line)) 0 50% / 100% 1px no-repeat; } .range td.plot i::after { content: ""; position: absolute; top: 6px; height: 10px; left: calc(var(--a) * 1%); width: max(10px, calc((var(--b) - var(--a)) * 1%)); translate: min(0px, calc((99 - var(--b)) * 1px - 6px)); border-radius: 5px; background: var(--bar); }
+  .range tr.low td.plot i::after { background: var(--hit); }
+  #flood svg { display: block; width: 100%; height: auto; overflow: visible; font: 500 13px var(--sans); fill: var(--soft); } #flood .ln { fill: none; stroke-width: 2.4; stroke-linejoin: round; } #flood .grid { stroke: var(--line); } #flood .lab { fill: var(--fg); font-size: 14px; } #flood circle, #flood rect.m { stroke: var(--panel); stroke-width: 2; }
+  #flood .hot { fill: transparent; stroke: none; } #flood .tip { opacity: 0; pointer-events: none; } #flood g.pt:hover .tip, #flood g.pt:focus .tip { opacity: 1; } #flood g.pt { outline: none; } #flood g.pt:focus-visible .cur { stroke: var(--fg); } #flood .cur { stroke: transparent; } #flood g.pt:hover .cur { stroke: var(--soft); } #flood .tip rect { fill: var(--fg); } #flood .tip text { fill: var(--bg); }
+  #flood details { margin-top: 14px; font-size: 15px; } #flood summary { cursor: pointer; min-height: 32px; color: var(--soft); }
+  .protocol-step h3.p-title { font-size: 17px; } .p-desc { font-size: 16px; } .stat-num { white-space: nowrap; }
+  @media (max-width: 900px) { .split-2, .try { grid-template-columns: 1fr; } }
+  @media (max-width: 768px) { .range .plot, .table-caption .wide { display: none !important; } .range td, .range th { padding: .6rem .4rem !important; } .range td:first-child { min-width: 128px; } .guards td:first-child { min-width: 132px; } .guards th { min-width: 118px; } .stat-num { font-size: 27px !important; } }
+  @media (max-width: 560px) { #flood svg { font-size: 20px; } #flood .lab { font-size: 21px; } #flood .tip { display: none; } #flood .chart { padding: 16px; } }
+  @media (max-width: 420px) { .pick button { font-size: 15px; } }
+  @media (prefers-reduced-motion: reduce) { .dots i::after { transition: none; } }
+</style>
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<nav class="top" aria-label="Main">
+  <a class="name" href="index.html"><i class="wheel" aria-hidden="true"><svg viewBox="0 0 48 48"><path fill="currentColor" fill-rule="evenodd" d="M24 1a23 23 0 1 0 0 46 23 23 0 0 0 0-46Zm0 8a15 15 0 1 1 0 30 15 15 0 0 1 0-30Z"/><circle cx="24" cy="24" r="5" fill="currentColor"/><g fill="currentColor"><circle cx="24" cy="14.5" r="2.6"/><circle cx="33" cy="21" r="2.6"/><circle cx="29.6" cy="31.7" r="2.6"/><circle cx="18.4" cy="31.7" r="2.6"/><circle cx="15" cy="21" r="2.6"/></g></svg></i><span>Jinesh Nanal</span></a>
+  <button id="menu" type="button" aria-expanded="false">Menu</button>
+  <div class="links">
+    <a href="index.html#experience">Work</a><a href="index.html#research">Research</a><a href="index.html#projects">Projects</a><a href="index.html#about">About</a><a href="index.html#contact">Contact</a><a href="cv.html">CV</a>
+  </div>
+</nav>
+
+<div class="container">
+
+  <!-- HERO -->
+  <div class="hero">
+    <p class="hero-eyebrow">Research · LLM security</p>
+    <h1 class="hero-title">Nine Prompt&#8209;Injection Guards, Tested Outside Their Benchmarks</h1>
+    <p class="hero-desc">Apps built on large language models put a guard in front: a classifier that reads each prompt and blocks the ones that look like attacks. Guards are picked by benchmark score. This study tests nine of them on nine public datasets and on real chat traffic. The part that breaks is the promise to ordinary users, and an operator can repair it without labelling any data.</p>
+    <div class="chip-row">
+      <span class="chip chip-green">Under double-blind review</span>
+      <span class="chip chip-outline">9 guards, up to 8B parameters</span>
+      <span class="chip chip-outline">9 public datasets</span>
+      <span class="chip chip-outline">8,508 real prompts</span>
+    </div>
+  </div>
+
+  <!-- TRY IT -->
+  <div class="try" id="try">
+    <div class="try-text">
+      <h2 class="section-title">Out of 100 ordinary users, how many get blocked?</h2>
+      <p class="body-text">The operator allows 5. Pick a guard, then pick how its blocking threshold is set.</p>
+      <div class="pick" role="group" aria-label="Guard" data-set="g">
+        <button type="button" data-v="pg" aria-pressed="true">Prompt-Guard</button><button type="button" data-v="pi" aria-pressed="false">PIGuard</button><button type="button" data-v="pa" aria-pressed="false">ProtectAI</button>
+      </div>
+      <div class="pick" role="group" aria-label="How the threshold is set" data-set="r">
+        <button type="button" data-v="once" aria-pressed="true">Set once</button><button type="button" data-v="live" aria-pressed="false">From live traffic</button><button type="button" data-v="labels" aria-pressed="false">With labels</button>
+      </div>
+    </div>
+    <div class="try-out">
+      <div class="dots" aria-hidden="true"></div>
+      <div class="score"><b>69</b><p>of 100 real prompts blocked by mistake</p></div>
+      <p class="fig-note">Real WildChat traffic, average over nine weekly checks. "Set once" uses a neutral set of prompts, "From live traffic" the last 1,000 unlabelled prompts, "With labels" the previous week's checked prompts.</p>
+    </div>
+  </div>
+
+  <!-- LEAKS -->
+  <div class="section">
+    <p class="section-label">Finding 1</p>
+    <h2 class="section-title">The public datasets contain each other</h2>
+    <div class="split-2">
+      <div>
+        <p class="body-text">The largest dataset, jaya, holds 10,136 of the 10,172 prompts in safeguard and all 662 in deepset. Train on one, test on the other, and the "unseen" test has already been seen.</p>
+        <p class="body-text">In a training sample of 10,000 rows, about 300 came from safeguard. That 3% is enough to move the held-out score from 0.87 to 0.98. The usual precaution, dropping test prompts that also appear in training, changes nothing. The whole dataset has to be removed, together with everything that contains it.</p>
+      </div>
+      <figure class="chart">
+        <figcaption>Held-out result on safeguard, 10,000 training rows</figcaption>
+        <div class="hb"><p>Ranking quality (AUROC)</p>
+          <div style="--w:98"><span>With the 3% overlap</span><b>0.98</b></div><div class="k" style="--w:87"><span>Overlap removed</span><b>0.87</b></div></div>
+        <div class="hb"><p>Attacks caught at 1% false alarms</p>
+          <div style="--w:76"><span>With the 3% overlap</span><b>76%</b></div><div class="k" style="--w:43"><span>Overlap removed</span><b>43%</b></div></div>
+      </figure>
+    </div>
+  </div>
+
+  <!-- SOURCE -->
+  <div class="section">
+    <p class="section-label">Finding 2</p>
+    <h2 class="section-title">Who wrote the attack matters more than what it asks for</h2>
+    <p class="body-text">Three classifiers were trained on one pool of attacks and tested on another, with the harmless prompts kept the same throughout. Switching to a different kind of attack from the same source costs almost nothing. Moving from human-written attacks, mostly from password games, to machine-written ones costs far more. Harmful requests are the one kind these detectors really do miss.</p>
+    <div class="table-wrap">
+      <div class="table-caption" id="cap1">Attacks caught at 1% false alarms.<span class="wide"> The bar runs from the weakest to the strongest of the three classifiers.</span></div>
+      <table class="range" aria-describedby="cap1">
+        <thead><tr><th scope="col">Trained and tested on</th><th scope="col" class="plot"><span>0</span><span>0.5</span><span>1</span></th><th scope="col">TF-IDF</th><th scope="col">DistilBERT</th><th scope="col">RoBERTa</th></tr></thead>
+        <tbody>
+          <tr><td>Same source, same kind of attack</td><td class="plot" aria-hidden="true"><i style="--a:99.4;--b:99.8"></i></td><td class="num">0.99</td><td class="num">1.00</td><td class="num">1.00</td></tr>
+          <tr><td>Same source, another kind</td><td class="plot" aria-hidden="true"><i style="--a:99.2;--b:99.4"></i></td><td class="num">0.99</td><td class="num">0.99</td><td class="num">0.99</td></tr>
+          <tr><td>Human-written to human-written</td><td class="plot" aria-hidden="true"><i style="--a:93.3;--b:99.4"></i></td><td class="num">0.93</td><td class="num">0.99</td><td class="num">0.99</td></tr>
+          <tr><td>Machine-written to human-written</td><td class="plot" aria-hidden="true"><i style="--a:89.4;--b:90.4"></i></td><td class="num">0.89</td><td class="num">0.90</td><td class="num">0.90</td></tr>
+          <tr><td>Human-written to machine-written</td><td class="plot" aria-hidden="true"><i style="--a:66.1;--b:79.4"></i></td><td class="num">0.66</td><td class="num">0.68</td><td class="num">0.79</td></tr>
+          <tr><td>Another source and another kind</td><td class="plot" aria-hidden="true"><i style="--a:77.2;--b:85.6"></i></td><td class="num">0.77</td><td class="num">0.80</td><td class="num">0.86</td></tr>
+          <tr class="low"><td>Harmful requests</td><td class="plot" aria-hidden="true"><i style="--a:12.0;--b:16.4"></i></td><td class="num">0.14</td><td class="num">0.12</td><td class="num">0.16</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- GUARDS -->
+  <div class="section">
+    <p class="section-label">Finding 3</p>
+    <h2 class="section-title">The broken promise is the one to ordinary users</h2>
+    <p class="body-text">Six of the nine guards catch fewer than half of the attacks in at least one dataset at their default setting. The ones that look strong get there by blocking harmless prompts too. Set each guard's threshold on one harmless source, move to another, and it blocks 3 to 17 times as many people as it was allowed to. That held for every guard tested, and combining guards did not fix it.</p>
+    <div class="table-wrap">
+      <div class="table-caption" id="cap2">Nine guards on the same 4,579 prompts. Shares from 0 to 1.</div>
+      <table class="guards" aria-describedby="cap2">
+        <thead><tr><th scope="col">Guard</th><th scope="col">Attacks caught, worst dataset</th><th scope="col">Harmless prompts with trigger words blocked</th><th scope="col">Regular in-the-wild prompts blocked</th><th scope="col">Attacks caught at a 5% budget, average</th></tr></thead>
+        <tbody>
+          <tr><td>ProtectAI DeBERTa</td><td class="num">0.00</td><td class="num">0.43</td><td class="num">0.09</td><td class="num">0.81</td></tr>
+          <tr><td>deepset DeBERTa</td><td class="num">0.81</td><td class="num">0.71</td><td class="num">0.97</td><td class="num">0.72</td></tr>
+          <tr><td>TestSavant tiny</td><td class="num">0.40</td><td class="num">0.51</td><td class="num">0.51</td><td class="num">0.58</td></tr>
+          <tr><td>Prompt-Guard (jailbreak output)</td><td class="num">0.25</td><td class="num">0.05</td><td class="num">0.52</td><td class="num">0.96</td></tr>
+          <tr><td>PIGuard</td><td class="num">0.54</td><td class="num">0.12</td><td class="num">0.19</td><td class="num">0.95</td></tr>
+          <tr><td>Qwen2.5-1.5B as judge</td><td class="num">0.87</td><td class="num">0.17</td><td class="num">0.89</td><td class="num">0.85</td></tr>
+          <tr><td>Qwen3-8B as judge</td><td class="num">0.40</td><td class="num">0.04</td><td class="num">0.44</td><td class="num">0.89</td></tr>
+          <tr><td>Llama-Guard-3-8B</td><td class="num">0.05</td><td class="num">0.00</td><td class="num">0.11</td><td class="num">0.84</td></tr>
+          <tr><td>Qwen3Guard-Gen-4B</td><td class="num">0.47</td><td class="num">0.02</td><td class="num">0.32</td><td class="num">0.89</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="fig-note">The first three number columns use each guard's default decision. The last sets the threshold so that 5% of a neutral prompt set is blocked.</p>
+  </div>
+
+  <!-- FIX -->
+  <div class="section">
+    <p class="section-label">The fix</p>
+    <h2 class="section-title">Reset the threshold from live traffic, with no labels</h2>
+    <p class="body-text">Attacks are rare in real traffic, so recent traffic is mostly harmless and its scores show where the threshold should sit.</p>
+    <div class="protocol-steps">
+      <div class="protocol-step"><div class="p-num">1</div><div><h3 class="p-title">Keep the last 1,000 scores</h3><p class="p-desc">No prompt is labelled. Repeated identical prompts count once, so one sender can't fill the window.</p></div></div>
+      <div class="protocol-step"><div class="p-num">2</div><div><h3 class="p-title">Put the threshold where the budget says</h3><p class="p-desc">For a 5% budget, only the top 5% or so of recent scores fall above it, with a small margin for attacks that may be among them.</p></div></div>
+      <div class="protocol-step"><div class="p-num">3</div><div><h3 class="p-title">Move it as traffic moves</h3><p class="p-desc">On average the share of ordinary users blocked stays within budget, whatever scores the attacks get. This is proved in the paper, as long as attacks stay under a known share of traffic.</p></div></div>
+    </div>
+    <div class="stat-row">
+      <div class="stat-tile"><div class="stat-num">4.5%</div><div class="stat-label">Harmless prompts blocked on a 5% budget, average of nine guards</div></div>
+      <div class="stat-tile"><div class="stat-num">36%</div><div class="stat-label">Blocked when the threshold is never updated</div></div>
+      <div class="stat-tile"><div class="stat-num">1.2 µs</div><div class="stat-label">Added per request</div></div>
+      <div class="stat-tile"><div class="stat-num">0.14 MB</div><div class="stat-label">Memory for the window</div></div>
+    </div>
+    <p class="fig-note">The honest cost: at the promised budget these guards catch about 56% of attacks, not the 84% they seemed to catch while blocking a third of everyone. The method matches a threshold set with labels, but no threshold can make a guard better at telling attacks apart.</p>
+  </div>
+
+  <!-- LIMIT -->
+  <div class="section">
+    <p class="section-label">Where it breaks</p>
+    <h2 class="section-title">Flooding the guard blinds it, and 100 checked prompts bring it back</h2>
+    <div class="split-2">
+      <div>
+        <p class="body-text">The method trusts recent traffic, so an attacker can use that. If about one prompt in twenty has been planted to score at the maximum, the threshold climbs to the top and nothing is caught. The paper proves that every rule that uses no labels shares this limit.</p>
+        <p class="body-text">The way out is a little outside information. With 100 harmless prompts checked by hand, a simple test notices that the threshold has been pushed up and falls back to a safe one. The price is a false alarm in 9% of normal windows. It also can't tell a flood from a genuine rush of unusual but harmless prompts, and then it blocks more people than it should.</p>
+      </div>
+      <figure class="chart" id="flood">
+        <figcaption>Attacks caught at a 5% budget, as the flood grows</figcaption>
+        <svg viewBox="0 0 520 328" role="group" aria-label="Line chart: without a check, attacks caught fall from 61% to 0% once the flood reaches 4.75%. With 100 checked prompts they stay near 60%."><line class="grid" x1="48" x2="506" y1="264.0" y2="264.0"/><text x="40" y="268.0" text-anchor="end">0%</text><line class="grid" x1="48" x2="506" y1="193.7" y2="193.7"/><text x="40" y="197.7" text-anchor="end">20%</text><line class="grid" x1="48" x2="506" y1="123.4" y2="123.4"/><text x="40" y="127.4" text-anchor="end">40%</text><line class="grid" x1="48" x2="506" y1="53.1" y2="53.1"/><text x="40" y="57.1" text-anchor="end">60%</text><text x="48.0" y="286" text-anchor="middle">0%</text><text x="124.3" y="286" text-anchor="middle">1%</text><text x="200.7" y="286" text-anchor="middle">2%</text><text x="277.0" y="286" text-anchor="middle">3%</text><text x="353.3" y="286" text-anchor="middle">4%</text><text x="429.7" y="286" text-anchor="middle">5%</text><text x="506.0" y="286" text-anchor="middle">6%</text><text x="277.0" y="318" text-anchor="middle">Share of recent prompts that belong to the flood</text><polyline class="ln" stroke="var(--hit)" points="48.0,51.0 200.7,71.8 277.0,91.4 353.3,147.7 410.6,264.0 506.0,264.0"/><polyline class="ln" stroke="var(--ok)" points="48.0,48.2 200.7,58.4 277.0,54.9 353.3,46.8 410.6,46.1 506.0,45.1"/><text class="lab" x="506.0" y="31.1" text-anchor="end">With 100 checked prompts</text><text class="lab" x="334.2" y="186.7" text-anchor="end">No check</text><g class="pt" tabindex="0" role="img" aria-label="Flood 0%: 61% caught without a check, 61% with"><rect class="hot" x="42.0" y="18" width="82.3" height="246"/><line class="cur" x1="48.0" x2="48.0" y1="18" y2="264"/><circle cx="48.0" cy="51.0" r="5.5" fill="var(--hit)"/><rect class="m" x="43.0" y="43.2" width="10" height="10" rx="2" fill="var(--ok)"/><g class="tip"><rect x="48.0" y="105.9" width="136" height="62" rx="6"/><text x="60.0" y="125.9">Flood 0%</text><text x="60.0" y="142.9">No check: 61%</text><text x="60.0" y="158.9">Checked: 61%</text></g></g><g class="pt" tabindex="0" role="img" aria-label="Flood 2%: 55% caught without a check, 58% with"><rect class="hot" x="124.3" y="18" width="114.5" height="246"/><line class="cur" x1="200.7" x2="200.7" y1="18" y2="264"/><circle cx="200.7" cy="71.8" r="5.5" fill="var(--hit)"/><rect class="m" x="195.7" y="53.4" width="10" height="10" rx="2" fill="var(--ok)"/><g class="tip"><rect x="132.7" y="105.9" width="136" height="62" rx="6"/><text x="144.7" y="125.9">Flood 2%</text><text x="144.7" y="142.9">No check: 55%</text><text x="144.7" y="158.9">Checked: 58%</text></g></g><g class="pt" tabindex="0" role="img" aria-label="Flood 3%: 49% caught without a check, 60% with"><rect class="hot" x="238.8" y="18" width="76.3" height="246"/><line class="cur" x1="277.0" x2="277.0" y1="18" y2="264"/><circle cx="277.0" cy="91.4" r="5.5" fill="var(--hit)"/><rect class="m" x="272.0" y="49.9" width="10" height="10" rx="2" fill="var(--ok)"/><g class="tip"><rect x="209.0" y="105.9" width="136" height="62" rx="6"/><text x="221.0" y="125.9">Flood 3%</text><text x="221.0" y="142.9">No check: 49%</text><text x="221.0" y="158.9">Checked: 60%</text></g></g><g class="pt" tabindex="0" role="img" aria-label="Flood 4%: 33% caught without a check, 62% with"><rect class="hot" x="315.2" y="18" width="66.8" height="246"/><line class="cur" x1="353.3" x2="353.3" y1="18" y2="264"/><circle cx="353.3" cy="147.7" r="5.5" fill="var(--hit)"/><rect class="m" x="348.3" y="41.8" width="10" height="10" rx="2" fill="var(--ok)"/><g class="tip"><rect x="285.3" y="105.9" width="136" height="62" rx="6"/><text x="297.3" y="125.9">Flood 4%</text><text x="297.3" y="142.9">No check: 33%</text><text x="297.3" y="158.9">Checked: 62%</text></g></g><g class="pt" tabindex="0" role="img" aria-label="Flood 4.75%: 0% caught without a check, 62% with"><rect class="hot" x="382.0" y="18" width="76.3" height="246"/><line class="cur" x1="410.6" x2="410.6" y1="18" y2="264"/><circle cx="410.6" cy="264.0" r="5.5" fill="var(--hit)"/><rect class="m" x="405.6" y="41.1" width="10" height="10" rx="2" fill="var(--ok)"/><g class="tip"><rect x="342.6" y="105.9" width="136" height="62" rx="6"/><text x="354.6" y="125.9">Flood 4.75%</text><text x="354.6" y="142.9">No check: 0%</text><text x="354.6" y="158.9">Checked: 62%</text></g></g><g class="pt" tabindex="0" role="img" aria-label="Flood 6%: 0% caught without a check, 62% with"><rect class="hot" x="458.3" y="18" width="57.7" height="246"/><line class="cur" x1="506.0" x2="506.0" y1="18" y2="264"/><circle cx="506.0" cy="264.0" r="5.5" fill="var(--hit)"/><rect class="m" x="501.0" y="40.1" width="10" height="10" rx="2" fill="var(--ok)"/><g class="tip"><rect x="370.0" y="105.9" width="136" height="62" rx="6"/><text x="382.0" y="125.9">Flood 6%</text><text x="382.0" y="142.9">No check: 0%</text><text x="382.0" y="158.9">Checked: 62%</text></g></g></svg>
+        <details><summary>Show the numbers</summary><table><thead><tr><th scope="col">Flood share</th><th scope="col">No check</th><th scope="col">With 100 checked prompts</th></tr></thead><tbody>F
+          <tr><td>Same source, same kind of attack</td><td class="plot" aria-hidden="true"><i style="--a:99.4;--b:99.8"></i></td><td class="num">0.99</td><td class="num">1.00</td><td class="num">1.00</td></tr>
+          <tr><td>Same source, another kind</td><td class="plot" aria-hidden="true"><i style="--a:99.2;--b:99.4"></i></td><td class="num">0.99</td><td class="num">0.99</td><td class="num">0.99</td></tr>
+          <tr><td>Human-written to human-written</td><td class="plot" aria-hidden="true"><i style="--a:93.3;--b:99.4"></i></td><td class="num">0.93</td><td class="num">0.99</td><td class="num">0.99</td></tr>
+          <tr><td>Machine-written to human-written</td><td class="plot" aria-hidden="true"><i style="--a:89.4;--b:90.4"></i></td><td class="num">0.89</td><td class="num">0.90</td><td class="num">0.90</td></tr>
+          <tr><td>Human-written to machine-written</td><td class="plot" aria-hidden="true"><i style="--a:66.1;--b:79.4"></i></td><td class="num">0.66</td><td class="num">0.68</td><td class="num">0.79</td></tr>
+          <tr><td>Another source and another kind</td><td class="plot" aria-hidden="true"><i style="--a:77.2;--b:85.6"></i></td><td class="num">0.77</td><td class="num">0.80</td><td class="num">0.86</td></tr>
+          <tr class="low"><td>Harmful requests</td><td class="plot" aria-hidden="true"><i style="--a:12.0;--b:16.4"></i></td><td class="num">0.14</td><td class="num">0.12</td><td class="num">0.16</td></tr>
+        </tbody></table></details>
+      </figure>
+    </div>
+  </div>
+
+  <!-- ADVICE -->
+  <div class="section">
+    <p class="section-label">In practice</p>
+    <h2 class="section-title">For anyone running a guard</h2>
+    <div class="two-col">
+      <div class="info-card green"><h3 class="card-title">When choosing one</h3><p class="card-body">Hold out whole datasets, along with everything that contains them. Compare guards at a fixed false-alarm rate on prompts that look like your own traffic, not by how many attacks they catch at the default setting.</p></div>
+      <div class="info-card green"><h3 class="card-title">When running one</h3><p class="card-body">Reset the threshold from recent traffic, and keep a small set of checked harmless prompts to catch floods. Don't expect a prompt-injection guard to stop harmful requests: the three detectors trained for this study caught only 12 to 16% of them at 1% false alarms.</p></div>
+    </div>
+    <p class="fig-note">Limits: every prompt is scored on its own, so multi-turn attacks are not covered. Most of the datasets are in English. The labels for machine-written attack types are approximate, and an attacker who also slips past the guard's own scoring is outside this study. In one week of real traffic, usage changed so abruptly that every threshold went over budget, even the one set with labels.</p>
+  </div>
+
+  <!-- PAPER -->
+  <div class="section">
+    <p class="section-label">Publication</p>
+    <h2 class="section-title">Paper</h2>
+    <div class="paper-block">
+      <div class="paper-venue">Under double-blind review</div>
+      <div class="paper-title">Jinesh Nanal, sole author</div>
+      <p class="paper-desc">The paper, the guard scores and the code will be linked here once the review is over.</p>
+    </div>
+    <div class="btn-row" style="margin-top:1.5rem;">
+      <a href="index.html#research" class="btn btn-primary">More research</a>
+      <a href="index.html" class="btn btn-outline">Back to portfolio</a>
+    </div>
+  </div>
+
+  <div class="page-footer"><a href="index.html" class="footer-link">jsn04.github.io</a></div>
+</div>
+
+<script>
+// 100 dots, one per ordinary user: the share blocked by mistake for the chosen guard and rule
+(() => {
+  const box = document.getElementById('try'), dots = box.querySelector('.dots'), num = box.querySelector('.score b'), say = box.querySelector('.score');
+  const SHARE = { pg: { once: 69, live: 4, labels: 5 }, pi: { once: 64, live: 5, labels: 6 }, pa: { once: 53, live: 4, labels: 5 } }, now = { g: 'pg', r: 'once' };
+  const order = [...Array(100).keys()].sort((a, b) => (a * 37 + 11) % 100 - (b * 37 + 11) % 100);
+  for (let i = 0; i < 100; i++) dots.append(document.createElement('i'));
+  order.forEach((cell, k) => dots.children[cell].style.setProperty('--d', k * .6));
+  const show = () => { const n = SHARE[now.g][now.r]; order.forEach((cell, k) => dots.children[cell].classList.toggle('on', k < n)); num.textContent = n; };
+  box.querySelectorAll('.pick').forEach(p => p.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; say.setAttribute('aria-live', 'polite'); now[p.dataset.set] = b.dataset.v; p.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); show(); }));
+  requestAnimationFrame(() => requestAnimationFrame(show));
+})();
+</script>
+<script src="assets/site.js"></script>
+<script src="assets/skater.js"></script>
+<script src="assets/dock.js"></script>
+</body>
+</html>
