@@ -23,7 +23,7 @@
     window.lap = true; try { sessionStorage.setItem('lap', '1'); } catch {}
     const mix = (a, b, t) => a + (b - a) * t, mix3 = (a, b, t) => a.map((v, i) => mix(v, b[i], t)), io = t => t < .5 ? 4 * t * t * t : 1 - (2 - 2 * t) ** 3 / 2;
     const END = boot ? 2.75 : 1.3;
-    let T = still ? 9 : boot ? -.15 : 0, rate = 1, shown = -1, flown = !boot, landed = !boot, queued = false, last = 0, slow = 0, vh = 1, pass = -1, trail = 1, px = 0, py = 0, mx = 0, my = 0;
+    let T = still ? 9 : boot ? -.15 : 0, rate = 1, shown = -1, flown = !boot, landed = !boot, queued = false, last = 0, vh = 1, pass = -1, trail = 1, px = 0, py = 0, mx = 0, my = 0;
     const land = () => { if (landed) return; landed = true; root.classList.remove('boot'); $('h1').classList.add('in'); };
     // the last symbol is the wheel; it rolls from the middle of the oval up to the name
     const fly = () => {
@@ -32,6 +32,7 @@
       wheel.animate([{ transform: `translate(${x}px,${y}px) scale(${big * .3}) rotate(-120deg)`, opacity: 0, easing: 'cubic-bezier(.3,1.4,.5,1)' }, { transform: `translate(${x}px,${y}px) scale(${big}) rotate(0deg)`, opacity: 1, offset: .24, easing: 'cubic-bezier(.6,0,.2,1)' }, { transform: 'none', opacity: 1 }].map((k, i) => i === 2 ? { ...k, transform: 'translate(0,0) scale(1) rotate(-720deg)' } : k), { duration: 1250 });
     };
     scene.night = dark();
+    const full = scene.scale, pace = Pace(3, () => { if (scene.scale <= .5) return false; scene.scale -= .25; scene.resize(); return true; }, () => { scene.scale = full; scene.resize(); });
     const ask = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
     function draw(ms) {
       queued = false;
@@ -47,8 +48,7 @@
       mx += (px - mx) * (1 - Math.exp(-dt * 5)); my += (py - my) * (1 - Math.exp(-dt * 5)); if (Math.abs(px - mx) + Math.abs(py - my) < .003) { mx = px; my = py; }
       if (pass >= 0) { pass += dt / 1.7; if (pass >= 1) { pass = -1; trail = 0; if (scene.wipe > 0) { scene.word = scene.next; scene.wipe = 0; } } } else trail = Math.min(1, trail + dt * 2);
       const settling = T < END || pass >= 0 || trail < 1 || mx !== px || my !== py || Math.abs(dark() - scene.night) > .004;
-      // three slow frames in a row while moving: draw fewer pixels from then on
-      if (settling && gap < 250) { slow = gap > 28 ? slow + 1 : 0; if (slow > 2 && scene.scale > .5) { scene.scale -= .25; slow = 0; scene.resize(); } }
+      if (settling) pace(gap);
       scene.night += (dark() - scene.night) * (still ? 1 : 1 - Math.exp(-dt * 7)); if (Math.abs(dark() - scene.night) <= .004) scene.night = dark();
       const p = still ? 0 : clamp(scrollY / (vh * (innerWidth > 900 ? 1.35 : 3.6))), [s, o, h, ahead, lh] = at(p), low = clamp((11 - h) / 9);
       const asp = canvas.clientWidth / canvas.clientHeight, side = innerWidth > 900 ? 1 - ease(clamp(p / .6)) : 0;
@@ -70,7 +70,7 @@
       if (settling) ask();
     }
     const size = () => { vh = innerHeight; scene.resize(); ask(); };
-    addEventListener('scroll', ask, { passive: true }); addEventListener('resize', size); addEventListener('themechange', ask); document.addEventListener('visibilitychange', ask);
+    addEventListener('scroll', ask, { passive: true }); addEventListener('resize', size); addEventListener('themechange', e => { if (e.detail === 'now') scene.night = dark(); ask(); }); document.addEventListener('visibilitychange', ask);
     canvas.addEventListener('webglcontextlost', () => canvas.classList.remove('on'));
     size();
     // every few seconds a streak of light races by and repaints the words on the track
@@ -109,7 +109,22 @@
   if (!still) { let lit = -1; const read = () => { const r = bio.getBoundingClientRect(); if (r.top > innerHeight * 1.2 || r.bottom < -200) return; const n = Math.round(clamp((innerHeight * .86 - r.top) / (r.height + innerHeight * .12)) * ink.length); if (n !== lit) { lit = n; ink.forEach((s, i) => s.classList.toggle('dim', i >= n)); } }; ink.forEach(s => s.classList.add('dim')); addEventListener('scroll', read, { passive: true }); read(); }
 
   // lights keep circling the last bend while it is on screen
-  if (!still) new IntersectionObserver(l => $('svg.bend').classList.toggle('live', l[0].isIntersecting)).observe($('#contact'));
+  if (!still) {
+    const svg = $('svg.bend'), lane = svg.querySelectorAll('path')[1], him = Skater(svg); let live = false, lap = 0, was = 0;
+    // and the skater takes the bend with them: smaller on the far straight, bigger on the near one
+    const skate = t => {
+      if (!live) return; const dt = clamp((t - was) / 1000, 0, .05); was = t; lap = (lap + dt / 5.2) % 1.12;
+      const L = lane.getTotalLength(), a = lane.getPointAtLength(clamp(lap) * L), b = lane.getPointAtLength(clamp(lap + .012) * L), k = (a.y - 100) / 420, dx = b.x - a.x, turn = clamp(1 - Math.abs(dx) / 14), s = 1.05 + k * .75, f = Math.abs(dx) < 4 ? dx / 4 || .1 : Math.sign(dx);
+      him.ph += dt * 8.5; him.go = 1; him.low = .72 + .28 * turn; him.pose(); him.g.setAttribute('transform', `translate(${a.x.toFixed(1)} ${a.y.toFixed(1)}) rotate(${(turn * 13).toFixed(1)}) scale(${(f * s).toFixed(3)} ${s.toFixed(3)})`); requestAnimationFrame(skate);
+    };
+    new IntersectionObserver(l => { const v = l[0].isIntersecting; svg.classList.toggle('live', v); if (v && !live) { live = true; was = performance.now(); requestAnimationFrame(skate); } live = v; }).observe($('#contact'));
+  }
+
+  // research cards tip towards the mouse
+  if (!still && matchMedia('(hover: hover)').matches) document.querySelectorAll('.papers article').forEach(c => {
+    c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; c.style.setProperty('--mx', (x + .5) * 100 + '%'); c.style.setProperty('--my', (y + .5) * 100 + '%'); c.style.rotate = `${(-y).toFixed(3)} ${x.toFixed(3)} 0 ${(Math.hypot(x, y) * 9).toFixed(2)}deg`; });
+    c.addEventListener('pointerleave', () => { c.style.rotate = ''; });
+  });
 
   // a round "Open" label follows the mouse over project pictures
   if (!still && matchMedia('(hover: hover)').matches) {
