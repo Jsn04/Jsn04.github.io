@@ -108,14 +108,21 @@
   const ink = [...document.querySelectorAll('.ink')].flatMap(p => { const t = p.textContent.trim().split(/\s+/); p.textContent = ''; return t.map(x => { const s = document.createElement('span'); s.textContent = x; p.append(s, ' '); return s; }); }), bio = $('.bio');
   if (!still) { let lit = -1; const read = () => { const r = bio.getBoundingClientRect(); if (r.top > innerHeight * 1.2 || r.bottom < -200) return; const n = Math.round(clamp((innerHeight * .86 - r.top) / (r.height + innerHeight * .12)) * ink.length); if (n !== lit) { lit = n; ink.forEach((s, i) => s.classList.toggle('dim', i >= n)); } }; ink.forEach(s => s.classList.add('dim')); addEventListener('scroll', read, { passive: true }); read(); }
 
+  const dark2 = () => root.dataset.theme === 'dark';
+  // pixel icons in the opening words
+  document.querySelectorAll('.pill').forEach(p => { const c = document.createElement('canvas'); c.width = c.height = 9; c.className = 'ico'; c.setAttribute('aria-hidden', 'true'); const put = () => { const g = c.getContext('2d'); g.clearRect(0, 0, 9, 9); Pixel.art(g, p.dataset.icon, 0, 0, Pixel.PAL[dark2() ? 'night' : 'day']); }; put(); addEventListener('themechange', put); p.prepend(c); });
+
   // lights keep circling the last bend while it is on screen
   if (!still) {
-    const svg = $('svg.bend'), lane = svg.querySelectorAll('path')[1], him = Skater(svg); let live = false, lap = 0, was = 0;
-    // and the skater takes the bend with them: smaller on the far straight, bigger on the near one
+    const svg = $('svg.bend'), lane = svg.querySelectorAll('path')[1], home = $('#contact'), him = document.createElement('canvas'), g = him.getContext('2d'); let live = false, lap = 0, was = 0, ph = 0, key = '', spot = [0, 0];
+    window.Lap = { pos: () => spot, near: () => live && home.getBoundingClientRect().top < innerHeight * .6, show: v => { him.style.visibility = v ? 'visible' : 'hidden'; } };
+    him.className = 'lapper'; him.style.visibility = 'hidden'; him.width = him.height = 36; him.setAttribute('aria-hidden', 'true'); svg.after(him);
+    // the pixel skater takes the last bend too: smaller on the far straight, bigger on the near one
     const skate = t => {
-      if (!live) return; const dt = clamp((t - was) / 1000, 0, .05); was = t; lap = (lap + dt / 5.2) % 1.12;
-      const L = lane.getTotalLength(), a = lane.getPointAtLength(clamp(lap) * L), b = lane.getPointAtLength(clamp(lap + .012) * L), k = (a.y - 100) / 420, dx = b.x - a.x, turn = clamp(1 - Math.abs(dx) / 14), s = 1.05 + k * .75, f = Math.abs(dx) < 4 ? dx / 4 || .1 : Math.sign(dx);
-      him.ph += dt * 8.5; him.go = 1; him.low = .72 + .28 * turn; him.pose(); him.g.setAttribute('transform', `translate(${a.x.toFixed(1)} ${a.y.toFixed(1)}) rotate(${(turn * 13).toFixed(1)}) scale(${(f * s).toFixed(3)} ${s.toFixed(3)})`); requestAnimationFrame(skate);
+      if (!live) return; const dt = clamp((t - was) / 1000, 0, .05); was = t; lap = (lap + dt / 5.2) % 1.12; ph += dt * 9;
+      const L = lane.getTotalLength(), a = lane.getPointAtLength(clamp(lap) * L), b = lane.getPointAtLength(clamp(lap + .012) * L), m = lane.getScreenCTM(), r = home.getBoundingClientRect(), p = a.matrixTransform(m); spot = [p.x, p.y]; const k = (a.y - 100) / 420, d = b.x < a.x - .5 ? -1 : 1, f = Math.floor(ph) % 4, pal = Pixel.PAL[dark2() ? 'deepNight' : 'deep'], bend = Math.abs(b.x - a.x) < 7;
+      const now = [f, d, bend, dark2()].join(); if (now !== key) { key = now; g.clearRect(0, 0, 36, 36); Pixel.guy(g, 18, 33, d, { k: bend ? 'tuck' : 'skate', f }, pal); }
+      him.style.width = '108px'; him.style.transform = `translate(${(p.x - r.left - 54).toFixed(1)}px,${(p.y - r.top - 99).toFixed(1)}px) scale(${(.85 + k * .6).toFixed(3)})`; requestAnimationFrame(skate);
     };
     new IntersectionObserver(l => { const v = l[0].isIntersecting; svg.classList.toggle('live', v); if (v && !live) { live = true; was = performance.now(); requestAnimationFrame(skate); } live = v; }).observe($('#contact'));
   }
